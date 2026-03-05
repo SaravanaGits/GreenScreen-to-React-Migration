@@ -1,0 +1,191 @@
+{
+  "screenName": "ProductManagement",
+  "screenTitle": "Product Management Screen",
+  "metadata": {
+    "database": "MYDB",
+    "table": "PRODUCTS",
+    "primaryKey": "PRID"
+  },
+  "items": [
+    {
+      "field": {
+        "id": "PRID",
+        "name": "PRID",
+        "fieldType": "number",
+        "label": "Product ID",
+        "dataType": "integer",
+        "length": 10,
+        "required": false,
+        "readOnly": true,
+        "row": 1,
+        "column": 1
+      }
+    },
+    {
+      "field": {
+        "id": "PRNAME",
+        "name": "PRNAME",
+        "fieldType": "textbox",
+        "label": "Product Name",
+        "dataType": "varchar",
+        "length": 100,
+        "required": true,
+        "readOnly": false,
+        "row": 2,
+        "column": 1
+      }
+    },
+    {
+      "field": {
+        "id": "PRDESC",
+        "name": "PRDESC",
+        "fieldType": "textbox",
+        "label": "Description",
+        "dataType": "varchar",
+        "length": 500,
+        "required": true,
+        "readOnly": false,
+        "row": 3,
+        "column": 1
+      }
+    },
+    {
+      "field": {
+        "id": "PRPRICE",
+        "name": "PRPRICE",
+        "fieldType": "number",
+        "label": "Price",
+        "dataType": "packed",
+        "length": 10,
+        "required": true,
+        "readOnly": false,
+        "row": 4,
+        "column": 1
+      }
+    },
+    {
+      "field": {
+        "id": "PRQTY",
+        "name": "PRQTY",
+        "fieldType": "number",
+        "label": "Quantity",
+        "dataType": "integer",
+        "length": 10,
+        "required": true,
+        "readOnly": false,
+        "row": 4,
+        "column": 2
+      }
+    },
+    {
+      "field": {
+        "id": "PRCAT",
+        "name": "PRCAT",
+        "fieldType": "textbox",
+        "label": "Category",
+        "dataType": "varchar",
+        "length": 50,
+        "required": true,
+        "readOnly": false,
+        "row": 5,
+        "column": 1,
+        "validValues": ["Electronics", "Clothing", "Food", "Books", "Toys", "Sports", "Home", "Other"]
+      }
+    },
+    {
+      "field": {
+        "id": "PRSTAT",
+        "name": "PRSTAT",
+        "fieldType": "textbox",
+        "label": "Status",
+        "dataType": "varchar",
+        "length": 20,
+        "required": true,
+        "readOnly": false,
+        "row": 5,
+        "column": 2,
+        "validValues": ["Active", "Inactive", "Discontinued", "Out of Stock"]
+      }
+    },
+    {
+      "grid": {
+        "id": "productGrid",
+        "columns": [
+          {
+            "name": "PRID",
+            "heading": "ID",
+            "dataType": "integer",
+            "width": 80
+          },
+          {
+            "name": "PRNAME",
+            "heading": "Product Name",
+            "dataType": "varchar",
+            "width": 200
+          },
+          {
+            "name": "PRDESC",
+            "heading": "Description",
+            "dataType": "varchar",
+            "width": 300
+          },
+          {
+            "name": "PRPRICE",
+            "heading": "Price",
+            "dataType": "packed",
+            "width": 100
+          },
+          {
+            "name": "PRQTY",
+            "heading": "Quantity",
+            "dataType": "integer",
+            "width": 100
+          },
+          {
+            "name": "PRCAT",
+            "heading": "Category",
+            "dataType": "varchar",
+            "width": 120
+          },
+          {
+            "name": "PRSTAT",
+            "heading": "Status",
+            "dataType": "varchar",
+            "width": 120
+          }
+        ],
+        "sortable": true,
+        "filterable": true,
+        "pageable": true
+      }
+    },
+    {
+      "button": {
+        "id": "btnSubmit",
+        "name": "btnSubmit",
+        "label": "Submit",
+        "value": "Submit",
+        "action": "submit"
+      }
+    },
+    {
+      "button": {
+        "id": "btnClear",
+        "name": "btnClear",
+        "label": "Clear",
+        "value": "Clear",
+        "action": "clear"
+      }
+    },
+    {
+      "button": {
+        "id": "btnDelete",
+        "name": "btnDelete",
+        "label": "Delete",
+        "value": "Delete",
+        "action": "delete"
+      }
+    }
+  ]
+}
+

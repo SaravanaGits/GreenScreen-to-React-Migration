@@ -1,0 +1,48 @@
+{
+  "name": "reactpoce2ehybrid",
+  "version": "1.0.0",
+  "description": "Hybrid POC for 300 Greenscreen Migration to React - Automated Migration Tool",
+  "main": "index.js",
+  "scripts": {
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd client && npm start",
+    "build": "npm run build:client && npm run build:server",
+    "build:client": "cd client && npm run build",
+    "build:server": "cd server && npm run build",
+    "migrate:single": "ts-node scripts/migration/migrate-single-screen.ts",
+    "migrate:batch": "ts-node scripts/migration/migrate-batch-screens.ts",
+    "migrate:validate": "ts-node scripts/migration/validate-migration.ts",
+    "migrate:report": "ts-node scripts/migration/generate-report.ts",
+    "migrate:rollback": "ts-node scripts/migration/rollback-migration.ts",
+    "setup": "npm install && cd client && npm install && cd ../server && npm install",
+    "test": "npm run test:client && npm run test:server",
+    "test:client": "cd client && npm test",
+    "test:server": "cd server && npm test"
+  },
+  "keywords": [
+    "greenscreen",
+    "migration",
+    "react",
+    "profound-ui",
+    "ibm-i",
+    "db2",
+    "automation"
+  ],
+  "author": "Development Team",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/node": "^20.10.4",
+    "concurrently": "^8.2.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.3.3"
+  },
+  "dependencies": {
+    "chalk": "^4.1.2",
+    "commander": "^11.1.0",
+    "dotenv": "^16.3.1",
+    "inquirer": "^8.2.5",
+    "ora": "^5.4.1"
+  }
+}
+

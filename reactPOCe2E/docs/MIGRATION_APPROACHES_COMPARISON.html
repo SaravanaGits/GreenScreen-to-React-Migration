@@ -1,0 +1,3344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Migration Approaches: Profound.js React vs reactPOCE2E</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+
+        header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+            margin: -20px -20px 40px -20px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .metadata {
+            background: #f8f9fa;
+            padding: 20px;
+            border-left: 4px solid #667eea;
+            margin-bottom: 30px;
+        }
+
+        .metadata p {
+            margin: 5px 0;
+        }
+
+        h2 {
+            color: #667eea;
+            margin: 40px 0 20px 0;
+            padding-bottom: 10px;
+            border-bottom: 3px solid #667eea;
+            font-size: 2em;
+        }
+
+        h3 {
+            color: #764ba2;
+            margin: 30px 0 15px 0;
+            font-size: 1.5em;
+        }
+
+        h4 {
+            color: #555;
+            margin: 20px 0 10px 0;
+            font-size: 1.2em;
+        }
+
+        .executive-summary {
+            background: #e3f2fd;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 30px 0;
+            border-left: 5px solid #2196F3;
+        }
+
+        .executive-summary h2 {
+            color: #1976D2;
+            border-bottom: none;
+            margin-top: 0;
+        }
+
+        .approach-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin: 30px 0;
+        }
+
+        .approach-card {
+            background: white;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: transform 0.3s ease;
+        }
+
+        .approach-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .approach-card.profound {
+            border-top: 5px solid #FF6B6B;
+        }
+
+        .approach-card.reactpoce2e {
+            border-top: 5px solid #4ECDC4;
+        }
+
+        .approach-card h3 {
+            margin-top: 0;
+        }
+
+        .approach-card.profound h3 {
+            color: #FF6B6B;
+        }
+
+        .approach-card.reactpoce2e h3 {
+            color: #4ECDC4;
+        }
+
+        .architecture-diagram {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            overflow-x: auto;
+            margin: 20px 0;
+            border: 2px solid #dee2e6;
+            white-space: pre;
+            line-height: 1.4;
+        }
+
+        .flow-diagram {
+            background: linear-gradient(to bottom, #f8f9fa, #e9ecef);
+            padding: 30px;
+            border-radius: 8px;
+            margin: 20px 0;
+            border: 2px solid #dee2e6;
+        }
+
+        .flow-step {
+            background: white;
+            padding: 20px;
+            margin: 15px 0;
+            border-left: 5px solid #667eea;
+            border-radius: 5px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .flow-step h4 {
+            color: #667eea;
+            margin-top: 0;
+        }
+
+        .flow-arrow {
+            text-align: center;
+            font-size: 2em;
+            color: #667eea;
+            margin: 10px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        table thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        table th {
+            padding: 15px;
+            text-align: left;
+            font-weight: 600;
+        }
+
+        table td {
+            padding: 12px 15px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        table tbody tr:hover {
+            background: #f8f9fa;
+        }
+
+        table tbody tr:nth-child(even) {
+            background: #f9f9f9;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin: 2px;
+        }
+
+        .badge-pro {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .badge-con {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .badge-profound {
+            background: #FFE5E5;
+            color: #C92A2A;
+        }
+
+        .badge-reactpoce2e {
+            background: #E0F7F4;
+            color: #0B7285;
+        }
+
+        .badge-neutral {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .info-box {
+            background: #e7f3ff;
+            border-left: 5px solid #2196F3;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .warning-box {
+            background: #fff3cd;
+            border-left: 5px solid #ffc107;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .success-box {
+            background: #d4edda;
+            border-left: 5px solid #28a745;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .danger-box {
+            background: #f8d7da;
+            border-left: 5px solid #dc3545;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+        }
+
+        .code-block {
+            background: #282c34;
+            color: #abb2bf;
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+            line-height: 1.5;
+        }
+
+        .code-block .keyword {
+            color: #c678dd;
+        }
+
+        .code-block .string {
+            color: #98c379;
+        }
+
+        .code-block .comment {
+            color: #5c6370;
+            font-style: italic;
+        }
+
+        ul, ol {
+            margin: 15px 0 15px 30px;
+        }
+
+        li {
+            margin: 8px 0;
+        }
+
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin: 30px 0;
+        }
+
+        .comparison-item {
+            padding: 20px;
+            border-radius: 8px;
+            border: 2px solid #ddd;
+        }
+
+        .comparison-item.left {
+            background: #fff5f5;
+            border-color: #FF6B6B;
+        }
+
+        .comparison-item.right {
+            background: #f0fffe;
+            border-color: #4ECDC4;
+        }
+
+        .toc {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 30px 0;
+            border: 2px solid #dee2e6;
+        }
+
+        .toc h3 {
+            margin-top: 0;
+            color: #667eea;
+        }
+
+        .toc ul {
+            list-style: none;
+            margin-left: 0;
+        }
+
+        .toc li {
+            margin: 10px 0;
+        }
+
+        .toc a {
+            color: #667eea;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .toc a:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+
+        .recommendation {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            border-radius: 8px;
+            margin: 40px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .recommendation h3 {
+            color: white;
+            margin-top: 0;
+        }
+
+        footer {
+            background: #f8f9fa;
+            padding: 30px 20px;
+            margin: 40px -20px -20px -20px;
+            text-align: center;
+            border-top: 3px solid #667eea;
+        }
+
+        @media print {
+            body {
+                background: white;
+            }
+            .container {
+                box-shadow: none;
+            }
+            .approach-card:hover {
+                transform: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .approach-container,
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+
+            header h1 {
+                font-size: 1.8em;
+            }
+
+            h2 {
+                font-size: 1.5em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Migration Approaches Comparison</h1>
+            <p>Greenscreen to React: Profound.js IDE vs reactPOCE2E</p>
+        </header>
+
+        <div class="metadata">
+            <p><strong>Document Version:</strong> 1.0</p>
+            <p><strong>Date:</strong> February 2026</p>
+            <p><strong>Status:</strong> Technical Comparison & Strategy Guide</p>
+            <p><strong>Audience:</strong> Technical Architects, Development Teams, Project Managers</p>
+        </div>
+
+        <div class="executive-summary">
+            <h2>Executive Summary</h2>
+            <p>
+                This document provides a comprehensive comparison of two distinct approaches for migrating legacy 
+                IBM i greenscreen applications to modern React-based web applications:
+            </p>
+            <ul style="margin-top: 15px;">
+                <li><strong>Approach 1: Profound.js IDE "React File" Option</strong> - Managed migration within the Profound.js ecosystem</li>
+                <li><strong>Approach 2: reactPOCE2E Automated Migration</strong> - Independent, cloud-ready migration with full technology freedom</li>
+            </ul>
+            <p style="margin-top: 15px;">
+                Both approaches leverage Profound UI JSON files as the source of truth but differ significantly in 
+                architecture, deployment flexibility, vendor dependency, and long-term strategic implications.
+            </p>
+        </div>
+
+        <div class="toc">
+            <h3>Table of Contents</h3>
+            <ul>
+                <li><a href="#overview">1. Overview of Migration Approaches</a></li>
+                <li><a href="#approach1">2. Approach 1: Profound.js IDE "React File"</a></li>
+                <li><a href="#approach2">3. Approach 2: reactPOCE2E Automated Migration</a></li>
+                <li><a href="#architecture">4. Architecture Comparison</a></li>
+                <li><a href="#migration-flows">5. Complete Migration Flows</a></li>
+                <li><a href="#comparison">6. Detailed Feature Comparison</a></li>
+                <li><a href="#benefits-cons">7. Benefits & Drawbacks</a></li>
+                <li><a href="#scenarios">8. Use Case Scenarios</a></li>
+                <li><a href="#hybrid">9. Hybrid Approach (Recommended)</a></li>
+                <li><a href="#decision">10. Decision Framework</a></li>
+                <li><a href="#conclusion">11. Conclusion & Recommendations</a></li>
+            </ul>
+        </div>
+
+        <!-- Section 1: Overview -->
+        <h2 id="overview">1. Overview of Migration Approaches</h2>
+        
+        <p>
+            Organizations modernizing legacy IBM i greenscreen applications face a critical decision: 
+            how to balance speed, risk, and long-term flexibility. The two approaches presented here 
+            represent fundamentally different philosophies:
+        </p>
+
+        <div class="approach-container">
+            <div class="approach-card profound">
+                <h3>🔧 Profound.js IDE Approach</h3>
+                <p><strong>Philosophy:</strong> Managed Evolution</p>
+                <p>
+                    Leverage existing Profound.js infrastructure to generate React components that 
+                    remain integrated with the Profound.js runtime, minimizing disruption while 
+                    modernizing the user interface.
+                </p>
+                <p style="margin-top: 15px;"><strong>Key Characteristic:</strong> Continuity with existing systems</p>
+            </div>
+
+            <div class="approach-card reactpoce2e">
+                <h3>🚀 reactPOCE2E Approach</h3>
+                <p><strong>Philosophy:</strong> Complete Independence</p>
+                <p>
+                    Generate fully standalone React applications with standard Node.js backends, 
+                    enabling cloud deployment, vendor independence, and alignment with modern 
+                    web development practices.
+                </p>
+                <p style="margin-top: 15px;"><strong>Key Characteristic:</strong> Future-proof architecture</p>
+            </div>
+        </div>
+
+        <!-- Section 2: Approach 1 -->
+        <h2 id="approach1">2. Approach 1: Profound.js IDE "React File"</h2>
+
+        <h3>2.1 What It Is</h3>
+        <p>
+            The Profound.js IDE includes a built-in "React File" generator accessible via the "New" menu. 
+            This feature automatically creates React components that integrate with the Profound.js runtime, 
+            allowing developers to modernize UI while maintaining backend compatibility.
+        </p>
+
+        <h3>2.2 Architecture Overview</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                    PRESENTATION LAYER                           │
+│  React Components (Generated by Profound.js IDE)               │
+│  - Uses Profound.js React bindings                             │
+│  - Wrapped in ProfoundComponent                                │
+│  - Managed by Profound.js runtime                              │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   PROFOUND.JS RUNTIME                           │
+│  - Component lifecycle management                              │
+│  - State synchronization                                       │
+│  - Event handling                                              │
+│  - Screen navigation                                           │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   PROFOUND.JS SERVER                            │
+│  Node.js/Express (localhost:8081)                              │
+│  - Profound.js modules (prodorders.js, etc.)                   │
+│  - pjs.query(), pjs.display() APIs                             │
+│  - Session management                                          │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      IBM i SYSTEM                               │
+│  - IBM DB2 Database                                            │
+│  - RPG Business Logic (optional)                               │
+│  - Legacy Programs                                             │
+└─────────────────────────────────────────────────────────────────┘
+        </div>
+
+        <h3>2.3 Migration Flow</h3>
+        <div class="flow-diagram">
+            <div class="flow-step">
+                <h4>Step 1: Design Screen in Profound.js IDE</h4>
+                <ul>
+                    <li>Open Profound.js IDE (localhost:8081/ide)</li>
+                    <li>Create or open Rich Display File</li>
+                    <li>Design screen visually with drag-and-drop</li>
+                    <li>Define fields, grids, buttons, and layouts</li>
+                    <li>Configure data bindings and validations</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 2: Generate React Component</h4>
+                <ul>
+                    <li>Click "New" → "React File" in IDE menu</li>
+                    <li>IDE auto-generates React component (.jsx)</li>
+                    <li>Component uses Profound.js React bindings</li>
+                    <li>Saves to demoapp/modules/ directory</li>
+                    <li>Automatically configured for Profound.js runtime</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 3: Component Structure</h4>
+                <div class="code-block">
+<span class="comment">// Auto-generated by Profound.js IDE</span>
+<span class="keyword">import</span> { ProfoundComponent } <span class="keyword">from</span> <span class="string">'profoundjs-react'</span>;
+
+<span class="keyword">function</span> ProductList() {
+  <span class="keyword">return</span> (
+    &lt;ProfoundComponent
+      screen=<span class="string">"prodlist"</span>
+      controller=<span class="string">"/prodorders"</span>
+      onLoad={handleLoad}
+      onSubmit={handleSubmit}
+    /&gt;
+  );
+}
+
+<span class="keyword">export default</span> ProductList;
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 4: Backend Integration</h4>
+                <ul>
+                    <li>Component calls Profound.js modules</li>
+                    <li>Uses existing prodorders.js, genprodinfo.js</li>
+                    <li>Leverages pjs.query() for database access</li>
+                    <li>Maintains session state via Profound.js</li>
+                </ul>
+                <div class="code-block">
+<span class="comment">// Existing Profound.js module (no changes needed)</span>
+<span class="keyword">function</span> prodorders(request, response) {
+  <span class="keyword">var</span> productId = request.params.id;
+  <span class="keyword">var</span> result = pjs.query(
+    <span class="string">"SELECT * FROM PRODUCTSP WHERE PRID = ?"</span>,
+    productId, 1
+  );
+  response.json(result);
+}
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 5: Deployment</h4>
+                <ul>
+                    <li>Deploy to Profound.js server (port 8081)</li>
+                    <li>Access via browser: localhost:8081/productlist</li>
+                    <li>Runs within Profound.js runtime environment</li>
+                    <li>Requires Profound.js license and infrastructure</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>2.4 Generated Code Example</h3>
+        <div class="code-block">
+<span class="comment">// ProductList.jsx - Generated by Profound.js IDE</span>
+<span class="keyword">import</span> React, { useState, useEffect } <span class="keyword">from</span> <span class="string">'react'</span>;
+<span class="keyword">import</span> { ProfoundComponent, useProfoundData } <span class="keyword">from</span> <span class="string">'profoundjs-react'</span>;
+
+<span class="keyword">function</span> ProductList() {
+  <span class="keyword">const</span> { data, loading, error } = useProfoundData(<span class="string">'/prodorders'</span>);
+
+  <span class="keyword">return</span> (
+    &lt;ProfoundComponent
+      screen=<span class="string">"prodlist"</span>
+      data={data}
+      loading={loading}
+      error={error}
+      renderGrid={(products) =&gt; (
+        &lt;table&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;
+              &lt;th&gt;Product ID&lt;/th&gt;
+              &lt;th&gt;Product Name&lt;/th&gt;
+              &lt;th&gt;Price&lt;/th&gt;
+              &lt;th&gt;Stock&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody&gt;
+            {products.map(p =&gt; (
+              &lt;tr key={p.PRID}&gt;
+                &lt;td&gt;{p.PRID}&lt;/td&gt;
+                &lt;td&gt;{p.PRNAME}&lt;/td&gt;
+                &lt;td&gt;${p.PPRICE}&lt;/td&gt;
+                &lt;td&gt;{p.PSTOCK}&lt;/td&gt;
+              &lt;/tr&gt;
+            ))}
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+      )}
+    /&gt;
+  );
+}
+
+<span class="keyword">export default</span> ProductList;
+        </div>
+
+        <!-- Section 3: Approach 2 -->
+        <h2 id="approach2">3. Approach 2: reactPOCE2E Automated Migration</h2>
+
+        <h3>3.1 What It Is</h3>
+        <p>
+            reactPOCE2E is a comprehensive migration toolkit that parses Profound UI JSON files and 
+            generates completely independent React applications with standard Node.js/Express backends. 
+            The generated code has zero dependencies on Profound.js runtime and can be deployed anywhere.
+        </p>
+
+        <h3>3.2 Architecture Overview</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                    PRESENTATION LAYER                           │
+│  Pure React Application (localhost:3000)                       │
+│  - Standard React components                                    │
+│  - Material-UI / Ant Design                                     │
+│  - Redux / Context API for state                               │
+│  - Axios / Fetch for API calls                                 │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         │ REST API (JSON)
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      API LAYER                                  │
+│  Node.js/Express Server (localhost:3001)                       │
+│  - RESTful endpoints (/api/products, /api/customers)           │
+│  - Standard Express middleware                                 │
+│  - JWT authentication                                          │
+│  - Request validation                                          │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   SERVICE LAYER                                 │
+│  Business Logic (TypeScript/JavaScript)                        │
+│  - Data validation                                             │
+│  - Business rules                                              │
+│  - Transaction management                                      │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                  REPOSITORY LAYER                               │
+│  Database Access Layer                                         │
+│  - SQL query builders                                          │
+│  - ORM (TypeORM, Sequelize)                                    │
+│  - Connection pooling                                          │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                     DATABASE                                    │
+│  IBM DB2 (Production) or SQLite (Development)                  │
+│  - Direct connection via standard drivers                      │
+│  - No proprietary middleware                                   │
+└─────────────────────────────────────────────────────────────────┘
+        </div>
+
+        <h3>3.3 Migration Flow</h3>
+        <div class="flow-diagram">
+            <div class="flow-step">
+                <h4>Step 1: Export Profound UI JSON</h4>
+                <ul>
+                    <li>Open Profound.js IDE (localhost:8081/ide)</li>
+                    <li>Navigate to existing Rich Display File</li>
+                    <li>Export screen definition as JSON</li>
+                    <li>Save to reactPOCE2E/profound-ui-screens/</li>
+                    <li>Commit to version control (Git)</li>
+                </ul>
+                <div class="code-block">
+<span class="comment"># Example: prodlist.json</span>
+{
+  <span class="string">"screenName"</span>: <span class="string">"ProductListing"</span>,
+  <span class="string">"screenTitle"</span>: <span class="string">"Product Listing"</span>,
+  <span class="string">"items"</span>: [
+    {
+      <span class="string">"field"</span>: {
+        <span class="string">"id"</span>: <span class="string">"PRID"</span>,
+        <span class="string">"label"</span>: <span class="string">"Product ID"</span>,
+        <span class="string">"dataType"</span>: <span class="string">"varchar"</span>
+      }
+    }
+  ]
+}
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 2: Run Migration Script</h4>
+                <ul>
+                    <li>Execute automated migration command</li>
+                    <li>Parser analyzes JSON structure</li>
+                    <li>Extracts fields, grids, buttons, validations</li>
+                    <li>Maps Profound UI widgets to React components</li>
+                </ul>
+                <div class="code-block">
+<span class="comment"># Single screen migration</span>
+npm run migrate profound-ui-screens/prodlist.json
+
+<span class="comment"># Batch migration</span>
+npm run migrate:all
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 3: Code Generation</h4>
+                <p><strong>Generated Files:</strong></p>
+                <ul>
+                    <li><strong>React Component:</strong> client/src/components/ProductListing/ProductListing.tsx</li>
+                    <li><strong>API Controller:</strong> server/src/controllers/product-listing.controller.ts</li>
+                    <li><strong>Service Layer:</strong> server/src/services/product-listing.service.ts</li>
+                    <li><strong>Repository:</strong> server/src/repositories/product-listing.repository.ts</li>
+                    <li><strong>Types:</strong> shared/types/product-listing.types.ts</li>
+                    <li><strong>Tests:</strong> Unit and integration tests</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 4: Review & Customize</h4>
+                <ul>
+                    <li>Review generated React component</li>
+                    <li>Customize styling and layout</li>
+                    <li>Add business logic to service layer</li>
+                    <li>Implement database queries in repository</li>
+                    <li>Add authentication/authorization</li>
+                    <li>Write additional tests</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 5: Deploy Anywhere</h4>
+                <ul>
+                    <li><strong>Frontend:</strong> Vercel, Netlify, AWS S3, Azure Static Web Apps</li>
+                    <li><strong>Backend:</strong> AWS EC2/ECS, Azure App Service, Google Cloud Run, Heroku</li>
+                    <li><strong>Database:</strong> Direct DB2 connection or cloud database</li>
+                    <li><strong>Containerization:</strong> Docker, Kubernetes</li>
+                    <li><strong>CI/CD:</strong> GitHub Actions, GitLab CI, Jenkins</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>3.4 Generated Code Example</h3>
+
+        <h4>React Component (Pure React)</h4>
+        <div class="code-block">
+<span class="comment">// ProductListing.tsx - Generated by reactPOCE2E</span>
+<span class="keyword">import</span> React, { useState, useEffect } <span class="keyword">from</span> <span class="string">'react'</span>;
+<span class="keyword">import</span> axios <span class="keyword">from</span> <span class="string">'axios'</span>;
+<span class="keyword">import</span> { Table, Button, Input } <span class="keyword">from</span> <span class="string">'antd'</span>;
+<span class="keyword">import</span> { Product } <span class="keyword">from</span> <span class="string">'../../types/product.types'</span>;
+
+<span class="keyword">const</span> ProductListing: React.FC = () =&gt; {
+  <span class="keyword">const</span> [products, setProducts] = useState&lt;Product[]&gt;([]);
+  <span class="keyword">const</span> [loading, setLoading] = useState(<span class="keyword">false</span>);
+  <span class="keyword">const</span> [searchTerm, setSearchTerm] = useState(<span class="string">''</span>);
+
+  useEffect(() =&gt; {
+    fetchProducts();
+  }, []);
+
+  <span class="keyword">const</span> fetchProducts = <span class="keyword">async</span> () =&gt; {
+    setLoading(<span class="keyword">true</span>);
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> response = <span class="keyword">await</span> axios.get(<span class="string">'/api/products'</span>);
+      setProducts(response.data);
+    } <span class="keyword">catch</span> (error) {
+      console.error(<span class="string">'Error fetching products:'</span>, error);
+    } <span class="keyword">finally</span> {
+      setLoading(<span class="keyword">false</span>);
+    }
+  };
+
+  <span class="keyword">const</span> columns = [
+    { title: <span class="string">'Product ID'</span>, dataIndex: <span class="string">'PRID'</span>, key: <span class="string">'PRID'</span> },
+    { title: <span class="string">'Product Name'</span>, dataIndex: <span class="string">'PRNAME'</span>, key: <span class="string">'PRNAME'</span> },
+    { title: <span class="string">'Price'</span>, dataIndex: <span class="string">'PPRICE'</span>, key: <span class="string">'PPRICE'</span> },
+    { title: <span class="string">'Stock'</span>, dataIndex: <span class="string">'PSTOCK'</span>, key: <span class="string">'PSTOCK'</span> },
+  ];
+
+  <span class="keyword">return</span> (
+    &lt;div&gt;
+      &lt;Input
+        placeholder=<span class="string">"Search products..."</span>
+        value={searchTerm}
+        onChange={(e) =&gt; setSearchTerm(e.target.value)}
+      /&gt;
+      &lt;Table
+        columns={columns}
+        dataSource={products}
+        loading={loading}
+        rowKey=<span class="string">"PRID"</span>
+      /&gt;
+    &lt;/div&gt;
+  );
+};
+
+<span class="keyword">export default</span> ProductListing;
+        </div>
+
+        <h4>API Controller (Standard Express)</h4>
+        <div class="code-block">
+<span class="comment">// product-listing.controller.ts - Generated by reactPOCE2E</span>
+<span class="keyword">import</span> { Request, Response } <span class="keyword">from</span> <span class="string">'express'</span>;
+<span class="keyword">import</span> { ProductListingService } <span class="keyword">from</span> <span class="string">'../services/product-listing.service'</span>;
+
+<span class="keyword">export class</span> ProductListingController {
+  <span class="keyword">private</span> service: ProductListingService;
+
+  <span class="keyword">constructor</span>() {
+    <span class="keyword">this</span>.service = <span class="keyword">new</span> ProductListingService();
+  }
+
+  <span class="keyword">async</span> getProducts(req: Request, res: Response) {
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> products = <span class="keyword">await this</span>.service.getAllProducts();
+      res.json({ success: <span class="keyword">true</span>, data: products });
+    } <span class="keyword">catch</span> (error) {
+      res.status(500).json({ success: <span class="keyword">false</span>, error: error.message });
+    }
+  }
+
+  <span class="keyword">async</span> searchProducts(req: Request, res: Response) {
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> { query } = req.query;
+      <span class="keyword">const</span> products = <span class="keyword">await this</span>.service.searchProducts(query <span class="keyword">as</span> string);
+      res.json({ success: <span class="keyword">true</span>, data: products });
+    } <span class="keyword">catch</span> (error) {
+      res.status(500).json({ success: <span class="keyword">false</span>, error: error.message });
+    }
+  }
+}
+        </div>
+
+        <h4>Repository (Database Access)</h4>
+        <div class="code-block">
+<span class="comment">// product-listing.repository.ts - Generated by reactPOCE2E</span>
+<span class="keyword">import</span> { db2Pool } <span class="keyword">from</span> <span class="string">'../config/database'</span>;
+<span class="keyword">import</span> { Product } <span class="keyword">from</span> <span class="string">'../../shared/types/product.types'</span>;
+
+<span class="keyword">export class</span> ProductListingRepository {
+  <span class="keyword">async</span> findAll(): Promise&lt;Product[]&gt; {
+    <span class="keyword">const</span> query = <span class="string">'SELECT * FROM PRODUCTSP ORDER BY PRID'</span>;
+    <span class="keyword">const</span> result = <span class="keyword">await</span> db2Pool.query(query);
+    <span class="keyword">return</span> result.rows;
+  }
+
+  <span class="keyword">async</span> search(searchTerm: string): Promise&lt;Product[]&gt; {
+    <span class="keyword">const</span> query = <span class="string">`
+      SELECT * FROM PRODUCTSP
+      WHERE PRID LIKE ? OR PRNAME LIKE ?
+      ORDER BY PRID
+    `</span>;
+    <span class="keyword">const</span> pattern = <span class="string">`%${searchTerm}%`</span>;
+    <span class="keyword">const</span> result = <span class="keyword">await</span> db2Pool.query(query, [pattern, pattern]);
+    <span class="keyword">return</span> result.rows;
+  }
+
+  <span class="keyword">async</span> findById(id: string): Promise&lt;Product | null&gt; {
+    <span class="keyword">const</span> query = <span class="string">'SELECT * FROM PRODUCTSP WHERE PRID = ?'</span>;
+    <span class="keyword">const</span> result = <span class="keyword">await</span> db2Pool.query(query, [id]);
+    <span class="keyword">return</span> result.rows[0] || <span class="keyword">null</span>;
+  }
+}
+        </div>
+
+        <!-- Section 4: Architecture Comparison -->
+        <h2 id="architecture">4. Architecture Comparison</h2>
+
+        <div class="comparison-grid">
+            <div class="comparison-item left">
+                <h4>🔧 Profound.js IDE Architecture</h4>
+                <div class="architecture-diagram">
+React Component
+    ↓
+ProfoundComponent Wrapper
+    ↓
+Profound.js Runtime
+    ↓
+Profound.js Server
+    ↓
+pjs.query()
+    ↓
+IBM DB2
+                </div>
+                <p><strong>Layers:</strong> 6</p>
+                <p><strong>Dependencies:</strong> Profound.js runtime, Profound.js server</p>
+                <p><strong>Deployment:</strong> Profound.js infrastructure only</p>
+            </div>
+
+            <div class="comparison-item right">
+                <h4>🚀 reactPOCE2E Architecture</h4>
+                <div class="architecture-diagram">
+React Component
+    ↓
+Axios/Fetch
+    ↓
+Express API
+    ↓
+Service Layer
+    ↓
+Repository
+    ↓
+DB2/SQLite
+                </div>
+                <p><strong>Layers:</strong> 6 (clean separation)</p>
+                <p><strong>Dependencies:</strong> Standard npm packages only</p>
+                <p><strong>Deployment:</strong> Any cloud platform</p>
+            </div>
+        </div>
+
+        <h3>4.1 Technology Stack Comparison</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Layer</th>
+                    <th>Profound.js IDE</th>
+                    <th>reactPOCE2E</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Frontend Framework</strong></td>
+                    <td>React + Profound.js bindings</td>
+                    <td>Pure React</td>
+                </tr>
+                <tr>
+                    <td><strong>State Management</strong></td>
+                    <td>Profound.js runtime</td>
+                    <td>Redux / Context API / Zustand</td>
+                </tr>
+                <tr>
+                    <td><strong>HTTP Client</strong></td>
+                    <td>Profound.js API wrapper</td>
+                    <td>Axios / Fetch API</td>
+                </tr>
+                <tr>
+                    <td><strong>UI Components</strong></td>
+                    <td>Profound UI widgets</td>
+                    <td>Material-UI / Ant Design / Custom</td>
+                </tr>
+                <tr>
+                    <td><strong>Backend Server</strong></td>
+                    <td>Profound.js (Node.js)</td>
+                    <td>Express.js / Fastify / NestJS</td>
+                </tr>
+                <tr>
+                    <td><strong>API Pattern</strong></td>
+                    <td>Profound.js modules</td>
+                    <td>RESTful / GraphQL</td>
+                </tr>
+                <tr>
+                    <td><strong>Database Access</strong></td>
+                    <td>pjs.query()</td>
+                    <td>TypeORM / Sequelize / Knex</td>
+                </tr>
+                <tr>
+                    <td><strong>Authentication</strong></td>
+                    <td>Profound.js session</td>
+                    <td>JWT / OAuth / Passport.js</td>
+                </tr>
+                <tr>
+                    <td><strong>Testing</strong></td>
+                    <td>Limited tooling</td>
+                    <td>Jest / React Testing Library / Cypress</td>
+                </tr>
+                <tr>
+                    <td><strong>Build Tools</strong></td>
+                    <td>Profound.js bundler</td>
+                    <td>Vite / Webpack / Create React App</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Section 5: Migration Flows -->
+        <h2 id="migration-flows">5. Complete Migration Flows</h2>
+
+        <h3>5.1 Profound.js IDE Migration Flow</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 1: SCREEN DESIGN                                         │
+│                                                                 │
+│ Legacy Greenscreen (5250)                                      │
+│         ↓                                                       │
+│ Profound UI Designer (localhost:8081/ide)                      │
+│         ↓                                                       │
+│ Rich Display File (JSON format)                                │
+│         ↓                                                       │
+│ Visual screen design with drag-and-drop                        │
+│         ↓                                                       │
+│ Save as prodlist.json                                          │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 2: REACT GENERATION                                      │
+│                                                                 │
+│ Click "New" → "React File" in IDE                              │
+│         ↓                                                       │
+│ IDE generates ProductList.jsx                                  │
+│         ↓                                                       │
+│ Component uses ProfoundComponent wrapper                       │
+│         ↓                                                       │
+│ Automatically configured for Profound.js runtime               │
+│         ↓                                                       │
+│ Saved to demoapp/modules/yourapp/                              │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 3: BACKEND INTEGRATION                                   │
+│                                                                 │
+│ Component calls existing Profound.js modules                   │
+│         ↓                                                       │
+│ prodorders.js (already exists)                                 │
+│         ↓                                                       │
+│ pjs.query("SELECT * FROM PRODUCTSP...")                        │
+│         ↓                                                       │
+│ IBM DB2 database                                               │
+│         ↓                                                       │
+│ Returns JSON response                                          │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 4: DEPLOYMENT                                            │
+│                                                                 │
+│ Deploy to Profound.js server                                   │
+│         ↓                                                       │
+│ Access via localhost:8081/productlist                          │
+│         ↓                                                       │
+│ Runs within Profound.js runtime                                │
+│         ↓                                                       │
+│ Users access via web browser                                   │
+└─────────────────────────────────────────────────────────────────┘
+
+<span class="comment">Timeline: 1-2 hours per screen</span>
+<span class="comment">Effort: Low (mostly automated)</span>
+<span class="comment">Risk: Low (minimal changes to backend)</span>
+        </div>
+
+        <h3>5.2 reactPOCE2E Migration Flow</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 1: JSON EXPORT                                           │
+│                                                                 │
+│ Legacy Greenscreen (5250)                                      │
+│         ↓                                                       │
+│ Profound UI Designer (localhost:8081/ide)                      │
+│         ↓                                                       │
+│ Export Rich Display File as JSON                               │
+│         ↓                                                       │
+│ Save to reactPOCE2E/profound-ui-screens/prodlist.json         │
+│         ↓                                                       │
+│ Commit to Git repository                                       │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 2: AUTOMATED MIGRATION                                   │
+│                                                                 │
+│ npm run migrate profound-ui-screens/prodlist.json              │
+│         ↓                                                       │
+│ ProfoundUIParser analyzes JSON structure                       │
+│         ↓                                                       │
+│ Extracts: fields, grids, buttons, validations                  │
+│         ↓                                                       │
+│ TemplateGenerator creates code from templates                  │
+│         ↓                                                       │
+│ Generates 6+ files (component, controller, service, etc.)      │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 3: CODE GENERATION                                       │
+│                                                                 │
+│ Generated Files:                                               │
+│   ✓ client/src/components/ProductListing/ProductListing.tsx   │
+│   ✓ server/src/controllers/product-listing.controller.ts      │
+│   ✓ server/src/services/product-listing.service.ts            │
+│   ✓ server/src/repositories/product-listing.repository.ts     │
+│   ✓ shared/types/product-listing.types.ts                     │
+│   ✓ tests/product-listing.test.ts                             │
+│         ↓                                                       │
+│ Migration summary: docs/migrations/ProductListing.md           │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 4: CUSTOMIZATION                                         │
+│                                                                 │
+│ Review generated React component                               │
+│         ↓                                                       │
+│ Customize UI/UX (styling, layout)                              │
+│         ↓                                                       │
+│ Implement business logic in service layer                      │
+│         ↓                                                       │
+│ Add database queries in repository                             │
+│         ↓                                                       │
+│ Add authentication/authorization                               │
+│         ↓                                                       │
+│ Write additional unit/integration tests                        │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 5: TESTING                                               │
+│                                                                 │
+│ npm test (unit tests)                                          │
+│         ↓                                                       │
+│ npm run test:integration                                       │
+│         ↓                                                       │
+│ Manual testing in browser                                      │
+│         ↓                                                       │
+│ User acceptance testing (UAT)                                  │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 6: DEPLOYMENT                                            │
+│                                                                 │
+│ Frontend: Deploy to Vercel/Netlify/AWS S3                      │
+│         ↓                                                       │
+│ Backend: Deploy to AWS EC2/ECS/Azure/GCP                       │
+│         ↓                                                       │
+│ Database: Configure DB2 connection or cloud DB                 │
+│         ↓                                                       │
+│ CI/CD: GitHub Actions / GitLab CI                              │
+│         ↓                                                       │
+│ Monitoring: CloudWatch / Application Insights                  │
+└─────────────────────────────────────────────────────────────────┘
+
+<span class="comment">Timeline: 1-2 days per screen (including customization)</span>
+<span class="comment">Effort: Medium (requires review and customization)</span>
+<span class="comment">Risk: Medium (new architecture, requires testing)</span>
+        </div>
+
+        <!-- Section 6: Detailed Comparison -->
+        <h2 id="comparison">6. Detailed Feature Comparison</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Profound.js IDE</th>
+                    <th>reactPOCE2E</th>
+                    <th>Winner</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Migration Speed</strong></td>
+                    <td><span class="badge badge-profound">1-2 hours/screen</span></td>
+                    <td><span class="badge badge-reactpoce2e">1-2 days/screen</span></td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Code Generation</strong></td>
+                    <td>Single React component</td>
+                    <td>Full stack (6+ files)</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Vendor Independence</strong></td>
+                    <td>❌ Requires Profound.js</td>
+                    <td>✅ Fully independent</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Cloud Deployment</strong></td>
+                    <td>❌ Limited options</td>
+                    <td>✅ Any platform</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Learning Curve</strong></td>
+                    <td>Low (IDE-driven)</td>
+                    <td>Medium (requires understanding)</td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Backend Changes</strong></td>
+                    <td>None (uses existing)</td>
+                    <td>New API layer required</td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Testing Tools</strong></td>
+                    <td>Limited</td>
+                    <td>Full ecosystem (Jest, Cypress)</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Customization</strong></td>
+                    <td>Limited by runtime</td>
+                    <td>Full control</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>IBM i Integration</strong></td>
+                    <td>✅ Native</td>
+                    <td>⚠️ Via DB2 connection</td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Licensing Cost</strong></td>
+                    <td>Requires Profound.js license</td>
+                    <td>Open source tools only</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Scalability</strong></td>
+                    <td>Limited to Profound.js server</td>
+                    <td>Horizontal scaling (cloud)</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>DevOps Integration</strong></td>
+                    <td>Limited</td>
+                    <td>Full CI/CD support</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Mobile Support</strong></td>
+                    <td>Responsive web only</td>
+                    <td>React Native possible</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Maintenance</strong></td>
+                    <td>Dependent on Profound.js updates</td>
+                    <td>Standard React ecosystem</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Risk Level</strong></td>
+                    <td><span class="badge badge-pro">Low</span></td>
+                    <td><span class="badge badge-neutral">Medium</span></td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Section 7: Benefits & Drawbacks -->
+        <h2 id="benefits-cons">7. Benefits & Drawbacks</h2>
+
+        <h3>7.1 Profound.js IDE "React File" Approach</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-item left">
+                <h4>✅ Benefits</h4>
+                <ul>
+                    <li><span class="badge badge-pro">Fast Migration</span> 1-2 hours per screen</li>
+                    <li><span class="badge badge-pro">Low Risk</span> Minimal backend changes</li>
+                    <li><span class="badge badge-pro">Easy Learning</span> IDE-driven, visual</li>
+                    <li><span class="badge badge-pro">Existing Infrastructure</span> Uses current Profound.js setup</li>
+                    <li><span class="badge badge-pro">No Backend Rewrite</span> Keeps existing modules</li>
+                    <li><span class="badge badge-pro">IBM i Integration</span> Native DB2 access</li>
+                    <li><span class="badge badge-pro">Session Management</span> Built-in authentication</li>
+                    <li><span class="badge badge-pro">Proven Technology</span> Mature Profound.js platform</li>
+                </ul>
+            </div>
+
+            <div class="comparison-item left">
+                <h4>❌ Drawbacks</h4>
+                <ul>
+                    <li><span class="badge badge-con">Vendor Lock-in</span> Dependent on Profound.js</li>
+                    <li><span class="badge badge-con">Limited Deployment</span> Profound.js server only</li>
+                    <li><span class="badge badge-con">Licensing Costs</span> Requires Profound.js license</li>
+                    <li><span class="badge badge-con">Customization Limits</span> Constrained by runtime</li>
+                    <li><span class="badge badge-con">Testing Tools</span> Limited ecosystem</li>
+                    <li><span class="badge badge-con">Cloud Migration</span> Difficult to move off IBM i</li>
+                    <li><span class="badge badge-con">DevOps</span> Limited CI/CD options</li>
+                    <li><span class="badge badge-con">Scalability</span> Vertical scaling only</li>
+                    <li><span class="badge badge-con">Modern Practices</span> Not aligned with industry standards</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>7.2 reactPOCE2E Approach</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-item right">
+                <h4>✅ Benefits</h4>
+                <ul>
+                    <li><span class="badge badge-pro">Full Independence</span> No vendor lock-in</li>
+                    <li><span class="badge badge-pro">Cloud Ready</span> Deploy anywhere (AWS, Azure, GCP)</li>
+                    <li><span class="badge badge-pro">Modern Stack</span> Industry-standard technologies</li>
+                    <li><span class="badge badge-pro">Full Control</span> Complete customization</li>
+                    <li><span class="badge badge-pro">Testing Ecosystem</span> Jest, Cypress, React Testing Library</li>
+                    <li><span class="badge badge-pro">DevOps</span> Full CI/CD support</li>
+                    <li><span class="badge badge-pro">Scalability</span> Horizontal scaling, microservices</li>
+                    <li><span class="badge badge-pro">Cost Effective</span> No licensing fees</li>
+                    <li><span class="badge badge-pro">Talent Pool</span> Easier to hire React developers</li>
+                    <li><span class="badge badge-pro">Future Proof</span> Aligned with industry trends</li>
+                    <li><span class="badge badge-pro">Mobile</span> React Native integration possible</li>
+                </ul>
+            </div>
+
+            <div class="comparison-item right">
+                <h4>❌ Drawbacks</h4>
+                <ul>
+                    <li><span class="badge badge-con">Slower Migration</span> 1-2 days per screen</li>
+                    <li><span class="badge badge-con">Higher Risk</span> New architecture requires testing</li>
+                    <li><span class="badge badge-con">Learning Curve</span> Requires understanding of full stack</li>
+                    <li><span class="badge badge-con">Backend Rewrite</span> New API layer needed</li>
+                    <li><span class="badge badge-con">Initial Setup</span> More complex infrastructure</li>
+                    <li><span class="badge badge-con">DB2 Connection</span> Requires configuration</li>
+                    <li><span class="badge badge-con">Authentication</span> Must implement from scratch</li>
+                    <li><span class="badge badge-con">More Code</span> Larger codebase to maintain</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Section 8: Use Case Scenarios -->
+        <h2 id="scenarios">8. Use Case Scenarios</h2>
+
+        <h3>8.1 When to Use Profound.js IDE Approach</h3>
+
+        <div class="success-box">
+            <h4>✅ Ideal Scenarios</h4>
+            <ul>
+                <li><strong>Quick Wins:</strong> Need to modernize UI quickly with minimal disruption</li>
+                <li><strong>IBM i Commitment:</strong> Planning to stay on IBM i infrastructure long-term</li>
+                <li><strong>Existing Profound.js:</strong> Already using Profound.js with active licenses</li>
+                <li><strong>Limited Resources:</strong> Small team without React/Node.js expertise</li>
+                <li><strong>Low Risk Tolerance:</strong> Cannot afford migration failures</li>
+                <li><strong>Complex Business Logic:</strong> Extensive RPG programs that are difficult to rewrite</li>
+                <li><strong>Tight Timeline:</strong> Need results in weeks, not months</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>📋 Example Use Case</h4>
+            <p><strong>Scenario
+                <li><strong>Approach 1: Profound.js IDE "React File" Option</strong> - Managed migration within the Profound.js ecosystem</li>
+                <li><strong>Approach 2: reactPOCE2E Automated Migration</strong> - Independent, cloud-ready migration with full technology freedom</li>
+            </ul>
+            <p style="margin-top: 15px;">
+                Both approaches leverage Profound UI JSON files as the source of truth but differ significantly in 
+                architecture, deployment flexibility, vendor dependency, and long-term strategic implications.
+            </p>
+        </div>
+
+        <div class="toc">
+            <h3>Table of Contents</h3>
+            <ul>
+                <li><a href="#overview">1. Overview of Migration Approaches</a></li>
+                <li><a href="#approach1">2. Approach 1: Profound.js IDE "React File"</a></li>
+                <li><a href="#approach2">3. Approach 2: reactPOCE2E Automated Migration</a></li>
+                <li><a href="#architecture">4. Architecture Comparison</a></li>
+                <li><a href="#migration-flows">5. Complete Migration Flows</a></li>
+                <li><a href="#comparison">6. Detailed Feature Comparison</a></li>
+                <li><a href="#benefits-cons">7. Benefits & Drawbacks</a></li>
+                <li><a href="#scenarios">8. Use Case Scenarios</a></li>
+                <li><a href="#hybrid">9. Hybrid Approach (Recommended)</a></li>
+                <li><a href="#decision">10. Decision Framework</a></li>
+                <li><a href="#conclusion">11. Conclusion & Recommendations</a></li>
+            </ul>
+        </div>
+
+        <!-- Section 1: Overview -->
+        <h2 id="overview">1. Overview of Migration Approaches</h2>
+        
+        <p>
+            Organizations modernizing legacy IBM i greenscreen applications face a critical decision: 
+            how to balance speed, risk, and long-term flexibility. The two approaches presented here 
+            represent fundamentally different philosophies:
+        </p>
+
+        <div class="approach-container">
+            <div class="approach-card profound">
+                <h3>🔧 Profound.js IDE Approach</h3>
+                <p><strong>Philosophy:</strong> Managed Evolution</p>
+                <p>
+                    Leverage existing Profound.js infrastructure to generate React components that 
+                    remain integrated with the Profound.js runtime, minimizing disruption while 
+                    modernizing the user interface.
+                </p>
+                <p style="margin-top: 15px;"><strong>Key Characteristic:</strong> Continuity with existing systems</p>
+            </div>
+
+            <div class="approach-card reactpoce2e">
+                <h3>🚀 reactPOCE2E Approach</h3>
+                <p><strong>Philosophy:</strong> Complete Independence</p>
+                <p>
+                    Generate fully standalone React applications with standard Node.js backends, 
+                    enabling cloud deployment, vendor independence, and alignment with modern 
+                    web development practices.
+                </p>
+                <p style="margin-top: 15px;"><strong>Key Characteristic:</strong> Future-proof architecture</p>
+            </div>
+        </div>
+
+        <!-- Section 2: Approach 1 -->
+        <h2 id="approach1">2. Approach 1: Profound.js IDE "React File"</h2>
+
+        <h3>2.1 What It Is</h3>
+        <p>
+            The Profound.js IDE includes a built-in "React File" generator accessible via the "New" menu. 
+            This feature automatically creates React components that integrate with the Profound.js runtime, 
+            allowing developers to modernize UI while maintaining backend compatibility.
+        </p>
+
+        <h3>2.2 Architecture Overview</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                    PRESENTATION LAYER                           │
+│  React Components (Generated by Profound.js IDE)               │
+│  - Uses Profound.js React bindings                             │
+│  - Wrapped in ProfoundComponent                                │
+│  - Managed by Profound.js runtime                              │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   PROFOUND.JS RUNTIME                           │
+│  - Component lifecycle management                              │
+│  - State synchronization                                       │
+│  - Event handling                                              │
+│  - Screen navigation                                           │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   PROFOUND.JS SERVER                            │
+│  Node.js/Express (localhost:8081)                              │
+│  - Profound.js modules (prodorders.js, etc.)                   │
+│  - pjs.query(), pjs.display() APIs                             │
+│  - Session management                                          │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      IBM i SYSTEM                               │
+│  - IBM DB2 Database                                            │
+│  - RPG Business Logic (optional)                               │
+│  - Legacy Programs                                             │
+└─────────────────────────────────────────────────────────────────┘
+        </div>
+
+        <h3>2.3 Migration Flow</h3>
+        <div class="flow-diagram">
+            <div class="flow-step">
+                <h4>Step 1: Design Screen in Profound.js IDE</h4>
+                <ul>
+                    <li>Open Profound.js IDE (localhost:8081/ide)</li>
+                    <li>Create or open Rich Display File</li>
+                    <li>Design screen visually with drag-and-drop</li>
+                    <li>Define fields, grids, buttons, and layouts</li>
+                    <li>Configure data bindings and validations</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 2: Generate React Component</h4>
+                <ul>
+                    <li>Click "New" → "React File" in IDE menu</li>
+                    <li>IDE auto-generates React component (.jsx)</li>
+                    <li>Component uses Profound.js React bindings</li>
+                    <li>Saves to demoapp/modules/ directory</li>
+                    <li>Automatically configured for Profound.js runtime</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 3: Component Structure</h4>
+                <div class="code-block">
+<span class="comment">// Auto-generated by Profound.js IDE</span>
+<span class="keyword">import</span> { ProfoundComponent } <span class="keyword">from</span> <span class="string">'profoundjs-react'</span>;
+
+<span class="keyword">function</span> ProductList() {
+  <span class="keyword">return</span> (
+    &lt;ProfoundComponent
+      screen=<span class="string">"prodlist"</span>
+      controller=<span class="string">"/prodorders"</span>
+      onLoad={handleLoad}
+      onSubmit={handleSubmit}
+    /&gt;
+  );
+}
+
+<span class="keyword">export default</span> ProductList;
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 4: Backend Integration</h4>
+                <ul>
+                    <li>Component calls Profound.js modules</li>
+                    <li>Uses existing prodorders.js, genprodinfo.js</li>
+                    <li>Leverages pjs.query() for database access</li>
+                    <li>Maintains session state via Profound.js</li>
+                </ul>
+                <div class="code-block">
+<span class="comment">// Existing Profound.js module (no changes needed)</span>
+<span class="keyword">function</span> prodorders(request, response) {
+  <span class="keyword">var</span> productId = request.params.id;
+  <span class="keyword">var</span> result = pjs.query(
+    <span class="string">"SELECT * FROM PRODUCTSP WHERE PRID = ?"</span>,
+    productId, 1
+  );
+  response.json(result);
+}
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 5: Deployment</h4>
+                <ul>
+                    <li>Deploy to Profound.js server (port 8081)</li>
+                    <li>Access via browser: localhost:8081/productlist</li>
+                    <li>Runs within Profound.js runtime environment</li>
+                    <li>Requires Profound.js license and infrastructure</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>2.4 Generated Code Example</h3>
+        <div class="code-block">
+<span class="comment">// ProductList.jsx - Generated by Profound.js IDE</span>
+<span class="keyword">import</span> React, { useState, useEffect } <span class="keyword">from</span> <span class="string">'react'</span>;
+<span class="keyword">import</span> { ProfoundComponent, useProfoundData } <span class="keyword">from</span> <span class="string">'profoundjs-react'</span>;
+
+<span class="keyword">function</span> ProductList() {
+  <span class="keyword">const</span> { data, loading, error } = useProfoundData(<span class="string">'/prodorders'</span>);
+
+  <span class="keyword">return</span> (
+    &lt;ProfoundComponent
+      screen=<span class="string">"prodlist"</span>
+      data={data}
+      loading={loading}
+      error={error}
+      renderGrid={(products) =&gt; (
+        &lt;table&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;
+              &lt;th&gt;Product ID&lt;/th&gt;
+              &lt;th&gt;Product Name&lt;/th&gt;
+              &lt;th&gt;Price&lt;/th&gt;
+              &lt;th&gt;Stock&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody&gt;
+            {products.map(p =&gt; (
+              &lt;tr key={p.PRID}&gt;
+                &lt;td&gt;{p.PRID}&lt;/td&gt;
+                &lt;td&gt;{p.PRNAME}&lt;/td&gt;
+                &lt;td&gt;${p.PPRICE}&lt;/td&gt;
+                &lt;td&gt;{p.PSTOCK}&lt;/td&gt;
+              &lt;/tr&gt;
+            ))}
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+      )}
+    /&gt;
+  );
+}
+
+<span class="keyword">export default</span> ProductList;
+        </div>
+
+        <!-- Section 3: Approach 2 -->
+        <h2 id="approach2">3. Approach 2: reactPOCE2E Automated Migration</h2>
+
+        <h3>3.1 What It Is</h3>
+        <p>
+            reactPOCE2E is a comprehensive migration toolkit that parses Profound UI JSON files and 
+            generates completely independent React applications with standard Node.js/Express backends. 
+            The generated code has zero dependencies on Profound.js runtime and can be deployed anywhere.
+        </p>
+
+        <h3>3.2 Architecture Overview</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                    PRESENTATION LAYER                           │
+│  Pure React Application (localhost:3000)                       │
+│  - Standard React components                                    │
+│  - Material-UI / Ant Design                                     │
+│  - Redux / Context API for state                               │
+│  - Axios / Fetch for API calls                                 │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         │ REST API (JSON)
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      API LAYER                                  │
+│  Node.js/Express Server (localhost:3001)                       │
+│  - RESTful endpoints (/api/products, /api/customers)           │
+│  - Standard Express middleware                                 │
+│  - JWT authentication                                          │
+│  - Request validation                                          │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   SERVICE LAYER                                 │
+│  Business Logic (TypeScript/JavaScript)                        │
+│  - Data validation                                             │
+│  - Business rules                                              │
+│  - Transaction management                                      │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                  REPOSITORY LAYER                               │
+│  Database Access Layer                                         │
+│  - SQL query builders                                          │
+│  - ORM (TypeORM, Sequelize)                                    │
+│  - Connection pooling                                          │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                     DATABASE                                    │
+│  IBM DB2 (Production) or SQLite (Development)                  │
+│  - Direct connection via standard drivers                      │
+│  - No proprietary middleware                                   │
+└─────────────────────────────────────────────────────────────────┘
+        </div>
+
+        <h3>3.3 Migration Flow</h3>
+        <div class="flow-diagram">
+            <div class="flow-step">
+                <h4>Step 1: Export Profound UI JSON</h4>
+                <ul>
+                    <li>Open Profound.js IDE (localhost:8081/ide)</li>
+                    <li>Navigate to existing Rich Display File</li>
+                    <li>Export screen definition as JSON</li>
+                    <li>Save to reactPOCE2E/profound-ui-screens/</li>
+                    <li>Commit to version control (Git)</li>
+                </ul>
+                <div class="code-block">
+<span class="comment"># Example: prodlist.json</span>
+{
+  <span class="string">"screenName"</span>: <span class="string">"ProductListing"</span>,
+  <span class="string">"screenTitle"</span>: <span class="string">"Product Listing"</span>,
+  <span class="string">"items"</span>: [
+    {
+      <span class="string">"field"</span>: {
+        <span class="string">"id"</span>: <span class="string">"PRID"</span>,
+        <span class="string">"label"</span>: <span class="string">"Product ID"</span>,
+        <span class="string">"dataType"</span>: <span class="string">"varchar"</span>
+      }
+    }
+  ]
+}
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 2: Run Migration Script</h4>
+                <ul>
+                    <li>Execute automated migration command</li>
+                    <li>Parser analyzes JSON structure</li>
+                    <li>Extracts fields, grids, buttons, validations</li>
+                    <li>Maps Profound UI widgets to React components</li>
+                </ul>
+                <div class="code-block">
+<span class="comment"># Single screen migration</span>
+npm run migrate profound-ui-screens/prodlist.json
+
+<span class="comment"># Batch migration</span>
+npm run migrate:all
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 3: Code Generation</h4>
+                <p><strong>Generated Files:</strong></p>
+                <ul>
+                    <li><strong>React Component:</strong> client/src/components/ProductListing/ProductListing.tsx</li>
+                    <li><strong>API Controller:</strong> server/src/controllers/product-listing.controller.ts</li>
+                    <li><strong>Service Layer:</strong> server/src/services/product-listing.service.ts</li>
+                    <li><strong>Repository:</strong> server/src/repositories/product-listing.repository.ts</li>
+                    <li><strong>Types:</strong> shared/types/product-listing.types.ts</li>
+                    <li><strong>Tests:</strong> Unit and integration tests</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 4: Review & Customize</h4>
+                <ul>
+                    <li>Review generated React component</li>
+                    <li>Customize styling and layout</li>
+                    <li>Add business logic to service layer</li>
+                    <li>Implement database queries in repository</li>
+                    <li>Add authentication/authorization</li>
+                    <li>Write additional tests</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 5: Deploy Anywhere</h4>
+                <ul>
+                    <li><strong>Frontend:</strong> Vercel, Netlify, AWS S3, Azure Static Web Apps</li>
+                    <li><strong>Backend:</strong> AWS EC2/ECS, Azure App Service, Google Cloud Run, Heroku</li>
+                    <li><strong>Database:</strong> Direct DB2 connection or cloud database</li>
+                    <li><strong>Containerization:</strong> Docker, Kubernetes</li>
+                    <li><strong>CI/CD:</strong> GitHub Actions, GitLab CI, Jenkins</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>3.4 Generated Code Example</h3>
+
+        <h4>React Component (Pure React)</h4>
+        <div class="code-block">
+<span class="comment">// ProductListing.tsx - Generated by reactPOCE2E</span>
+<span class="keyword">import</span> React, { useState, useEffect } <span class="keyword">from</span> <span class="string">'react'</span>;
+<span class="keyword">import</span> axios <span class="keyword">from</span> <span class="string">'axios'</span>;
+<span class="keyword">import</span> { Table, Button, Input } <span class="keyword">from</span> <span class="string">'antd'</span>;
+<span class="keyword">import</span> { Product } <span class="keyword">from</span> <span class="string">'../../types/product.types'</span>;
+
+<span class="keyword">const</span> ProductListing: React.FC = () =&gt; {
+  <span class="keyword">const</span> [products, setProducts] = useState&lt;Product[]&gt;([]);
+  <span class="keyword">const</span> [loading, setLoading] = useState(<span class="keyword">false</span>);
+  <span class="keyword">const</span> [searchTerm, setSearchTerm] = useState(<span class="string">''</span>);
+
+  useEffect(() =&gt; {
+    fetchProducts();
+  }, []);
+
+  <span class="keyword">const</span> fetchProducts = <span class="keyword">async</span> () =&gt; {
+    setLoading(<span class="keyword">true</span>);
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> response = <span class="keyword">await</span> axios.get(<span class="string">'/api/products'</span>);
+      setProducts(response.data);
+    } <span class="keyword">catch</span> (error) {
+      console.error(<span class="string">'Error fetching products:'</span>, error);
+    } <span class="keyword">finally</span> {
+      setLoading(<span class="keyword">false</span>);
+    }
+  };
+
+  <span class="keyword">const</span> columns = [
+    { title: <span class="string">'Product ID'</span>, dataIndex: <span class="string">'PRID'</span>, key: <span class="string">'PRID'</span> },
+    { title: <span class="string">'Product Name'</span>, dataIndex: <span class="string">'PRNAME'</span>, key: <span class="string">'PRNAME'</span> },
+    { title: <span class="string">'Price'</span>, dataIndex: <span class="string">'PPRICE'</span>, key: <span class="string">'PPRICE'</span> },
+    { title: <span class="string">'Stock'</span>, dataIndex: <span class="string">'PSTOCK'</span>, key: <span class="string">'PSTOCK'</span> },
+  ];
+
+  <span class="keyword">return</span> (
+    &lt;div&gt;
+      &lt;Input
+        placeholder=<span class="string">"Search products..."</span>
+        value={searchTerm}
+        onChange={(e) =&gt; setSearchTerm(e.target.value)}
+      /&gt;
+      &lt;Table
+        columns={columns}
+        dataSource={products}
+        loading={loading}
+        rowKey=<span class="string">"PRID"</span>
+      /&gt;
+    &lt;/div&gt;
+  );
+};
+
+<span class="keyword">export default</span> ProductListing;
+        </div>
+
+        <h4>API Controller (Standard Express)</h4>
+        <div class="code-block">
+<span class="comment">// product-listing.controller.ts - Generated by reactPOCE2E</span>
+<span class="keyword">import</span> { Request, Response } <span class="keyword">from</span> <span class="string">'express'</span>;
+<span class="keyword">import</span> { ProductListingService } <span class="keyword">from</span> <span class="string">'../services/product-listing.service'</span>;
+
+<span class="keyword">export class</span> ProductListingController {
+  <span class="keyword">private</span> service: ProductListingService;
+
+  <span class="keyword">constructor</span>() {
+    <span class="keyword">this</span>.service = <span class="keyword">new</span> ProductListingService();
+  }
+
+  <span class="keyword">async</span> getProducts(req: Request, res: Response) {
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> products = <span class="keyword">await this</span>.service.getAllProducts();
+      res.json({ success: <span class="keyword">true</span>, data: products });
+    } <span class="keyword">catch</span> (error) {
+      res.status(500).json({ success: <span class="keyword">false</span>, error: error.message });
+    }
+  }
+
+  <span class="keyword">async</span> searchProducts(req: Request, res: Response) {
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> { query } = req.query;
+      <span class="keyword">const</span> products = <span class="keyword">await this</span>.service.searchProducts(query <span class="keyword">as</span> string);
+      res.json({ success: <span class="keyword">true</span>, data: products });
+    } <span class="keyword">catch</span> (error) {
+      res.status(500).json({ success: <span class="keyword">false</span>, error: error.message });
+    }
+  }
+}
+        </div>
+
+        <h4>Repository (Database Access)</h4>
+        <div class="code-block">
+<span class="comment">// product-listing.repository.ts - Generated by reactPOCE2E</span>
+<span class="keyword">import</span> { db2Pool } <span class="keyword">from</span> <span class="string">'../config/database'</span>;
+<span class="keyword">import</span> { Product } <span class="keyword">from</span> <span class="string">'../../shared/types/product.types'</span>;
+
+<span class="keyword">export class</span> ProductListingRepository {
+  <span class="keyword">async</span> findAll(): Promise&lt;Product[]&gt; {
+    <span class="keyword">const</span> query = <span class="string">'SELECT * FROM PRODUCTSP ORDER BY PRID'</span>;
+    <span class="keyword">const</span> result = <span class="keyword">await</span> db2Pool.query(query);
+    <span class="keyword">return</span> result.rows;
+  }
+
+  <span class="keyword">async</span> search(searchTerm: string): Promise&lt;Product[]&gt; {
+    <span class="keyword">const</span> query = <span class="string">`
+      SELECT * FROM PRODUCTSP
+      WHERE PRID LIKE ? OR PRNAME LIKE ?
+      ORDER BY PRID
+    `</span>;
+    <span class="keyword">const</span> pattern = <span class="string">`%${searchTerm}%`</span>;
+    <span class="keyword">const</span> result = <span class="keyword">await</span> db2Pool.query(query, [pattern, pattern]);
+    <span class="keyword">return</span> result.rows;
+  }
+
+  <span class="keyword">async</span> findById(id: string): Promise&lt;Product | null&gt; {
+    <span class="keyword">const</span> query = <span class="string">'SELECT * FROM PRODUCTSP WHERE PRID = ?'</span>;
+    <span class="keyword">const</span> result = <span class="keyword">await</span> db2Pool.query(query, [id]);
+    <span class="keyword">return</span> result.rows[0] || <span class="keyword">null</span>;
+  }
+}
+        </div>
+
+        <!-- Section 4: Architecture Comparison -->
+        <h2 id="architecture">4. Architecture Comparison</h2>
+
+        <div class="comparison-grid">
+            <div class="comparison-item left">
+                <h4>🔧 Profound.js IDE Architecture</h4>
+                <div class="architecture-diagram">
+React Component
+    ↓
+ProfoundComponent Wrapper
+    ↓
+Profound.js Runtime
+    ↓
+Profound.js Server
+    ↓
+pjs.query()
+    ↓
+IBM DB2
+                </div>
+                <p><strong>Layers:</strong> 6</p>
+                <p><strong>Dependencies:</strong> Profound.js runtime, Profound.js server</p>
+                <p><strong>Deployment:</strong> Profound.js infrastructure only</p>
+            </div>
+
+            <div class="comparison-item right">
+                <h4>🚀 reactPOCE2E Architecture</h4>
+                <div class="architecture-diagram">
+React Component
+    ↓
+Axios/Fetch
+    ↓
+Express API
+    ↓
+Service Layer
+    ↓
+Repository
+    ↓
+DB2/SQLite
+                </div>
+                <p><strong>Layers:</strong> 6 (clean separation)</p>
+                <p><strong>Dependencies:</strong> Standard npm packages only</p>
+                <p><strong>Deployment:</strong> Any cloud platform</p>
+            </div>
+        </div>
+
+        <h3>4.1 Technology Stack Comparison</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Layer</th>
+                    <th>Profound.js IDE</th>
+                    <th>reactPOCE2E</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Frontend Framework</strong></td>
+                    <td>React + Profound.js bindings</td>
+                    <td>Pure React</td>
+                </tr>
+                <tr>
+                    <td><strong>State Management</strong></td>
+                    <td>Profound.js runtime</td>
+                    <td>Redux / Context API / Zustand</td>
+                </tr>
+                <tr>
+                    <td><strong>HTTP Client</strong></td>
+                    <td>Profound.js API wrapper</td>
+                    <td>Axios / Fetch API</td>
+                </tr>
+                <tr>
+                    <td><strong>UI Components</strong></td>
+                    <td>Profound UI widgets</td>
+                    <td>Material-UI / Ant Design / Custom</td>
+                </tr>
+                <tr>
+                    <td><strong>Backend Server</strong></td>
+                    <td>Profound.js (Node.js)</td>
+                    <td>Express.js / Fastify / NestJS</td>
+                </tr>
+                <tr>
+                    <td><strong>API Pattern</strong></td>
+                    <td>Profound.js modules</td>
+                    <td>RESTful / GraphQL</td>
+                </tr>
+                <tr>
+                    <td><strong>Database Access</strong></td>
+                    <td>pjs.query()</td>
+                    <td>TypeORM / Sequelize / Knex</td>
+                </tr>
+                <tr>
+                    <td><strong>Authentication</strong></td>
+                    <td>Profound.js session</td>
+                    <td>JWT / OAuth / Passport.js</td>
+                </tr>
+                <tr>
+                    <td><strong>Testing</strong></td>
+                    <td>Limited tooling</td>
+                    <td>Jest / React Testing Library / Cypress</td>
+                </tr>
+                <tr>
+                    <td><strong>Build Tools</strong></td>
+                    <td>Profound.js bundler</td>
+                    <td>Vite / Webpack / Create React App</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Section 5: Migration Flows -->
+        <h2 id="migration-flows">5. Complete Migration Flows</h2>
+
+        <h3>5.1 Profound.js IDE Migration Flow</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 1: SCREEN DESIGN                                         │
+│                                                                 │
+│ Legacy Greenscreen (5250)                                      │
+│         ↓                                                       │
+│ Profound UI Designer (localhost:8081/ide)                      │
+│         ↓                                                       │
+│ Rich Display File (JSON format)                                │
+│         ↓                                                       │
+│ Visual screen design with drag-and-drop                        │
+│         ↓                                                       │
+│ Save as prodlist.json                                          │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 2: REACT GENERATION                                      │
+│                                                                 │
+│ Click "New" → "React File" in IDE                              │
+│         ↓                                                       │
+│ IDE generates ProductList.jsx                                  │
+│         ↓                                                       │
+│ Component uses ProfoundComponent wrapper                       │
+│         ↓                                                       │
+│ Automatically configured for Profound.js runtime               │
+│         ↓                                                       │
+│ Saved to demoapp/modules/yourapp/                              │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 3: BACKEND INTEGRATION                                   │
+│                                                                 │
+│ Component calls existing Profound.js modules                   │
+│         ↓                                                       │
+│ prodorders.js (already exists)                                 │
+│         ↓                                                       │
+│ pjs.query("SELECT * FROM PRODUCTSP...")                        │
+│         ↓                                                       │
+│ IBM DB2 database                                               │
+│         ↓                                                       │
+│ Returns JSON response                                          │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 4: DEPLOYMENT                                            │
+│                                                                 │
+│ Deploy to Profound.js server                                   │
+│         ↓                                                       │
+│ Access via localhost:8081/productlist                          │
+│         ↓                                                       │
+│ Runs within Profound.js runtime                                │
+│         ↓                                                       │
+│ Users access via web browser                                   │
+└─────────────────────────────────────────────────────────────────┘
+
+<span class="comment">Timeline: 1-2 hours per screen</span>
+<span class="comment">Effort: Low (mostly automated)</span>
+<span class="comment">Risk: Low (minimal changes to backend)</span>
+        </div>
+
+        <h3>5.2 reactPOCE2E Migration Flow</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 1: JSON EXPORT                                           │
+│                                                                 │
+│ Legacy Greenscreen (5250)                                      │
+│         ↓                                                       │
+│ Profound UI Designer (localhost:8081/ide)                      │
+│         ↓                                                       │
+│ Export Rich Display File as JSON                               │
+│         ↓                                                       │
+│ Save to reactPOCE2E/profound-ui-screens/prodlist.json         │
+│         ↓                                                       │
+│ Commit to Git repository                                       │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 2: AUTOMATED MIGRATION                                   │
+│                                                                 │
+│ npm run migrate profound-ui-screens/prodlist.json              │
+│         ↓                                                       │
+│ ProfoundUIParser analyzes JSON structure                       │
+│         ↓                                                       │
+│ Extracts: fields, grids, buttons, validations                  │
+│         ↓                                                       │
+│ TemplateGenerator creates code from templates                  │
+│         ↓                                                       │
+│ Generates 6+ files (component, controller, service, etc.)      │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 3: CODE GENERATION                                       │
+│                                                                 │
+│ Generated Files:                                               │
+│   ✓ client/src/components/ProductListing/ProductListing.tsx   │
+│   ✓ server/src/controllers/product-listing.controller.ts      │
+│   ✓ server/src/services/product-listing.service.ts            │
+│   ✓ server/src/repositories/product-listing.repository.ts     │
+│   ✓ shared/types/product-listing.types.ts                     │
+│   ✓ tests/product-listing.test.ts                             │
+│         ↓                                                       │
+│ Migration summary: docs/migrations/ProductListing.md           │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 4: CUSTOMIZATION                                         │
+│                                                                 │
+│ Review generated React component                               │
+│         ↓                                                       │
+│ Customize UI/UX (styling, layout)                              │
+│         ↓                                                       │
+│ Implement business logic in service layer                      │
+│         ↓                                                       │
+│ Add database queries in repository                             │
+│         ↓                                                       │
+│ Add authentication/authorization                               │
+│         ↓                                                       │
+│ Write additional unit/integration tests                        │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 5: TESTING                                               │
+│                                                                 │
+│ npm test (unit tests)                                          │
+│         ↓                                                       │
+│ npm run test:integration                                       │
+│         ↓                                                       │
+│ Manual testing in browser                                      │
+│         ↓                                                       │
+│ User acceptance testing (UAT)                                  │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 6: DEPLOYMENT                                            │
+│                                                                 │
+│ Frontend: Deploy to Vercel/Netlify/AWS S3                      │
+│         ↓                                                       │
+│ Backend: Deploy to AWS EC2/ECS/Azure/GCP                       │
+│         ↓                                                       │
+│ Database: Configure DB2 connection or cloud DB                 │
+│         ↓                                                       │
+│ CI/CD: GitHub Actions / GitLab CI                              │
+│         ↓                                                       │
+│ Monitoring: CloudWatch / Application Insights                  │
+└─────────────────────────────────────────────────────────────────┘
+
+<span class="comment">Timeline: 1-2 days per screen (including customization)</span>
+<span class="comment">Effort: Medium (requires review and customization)</span>
+<span class="comment">Risk: Medium (new architecture, requires testing)</span>
+        </div>
+
+        <!-- Section 6: Detailed Comparison -->
+        <h2 id="comparison">6. Detailed Feature Comparison</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Profound.js IDE</th>
+                    <th>reactPOCE2E</th>
+                    <th>Winner</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Migration Speed</strong></td>
+                    <td><span class="badge badge-profound">1-2 hours/screen</span></td>
+                    <td><span class="badge badge-reactpoce2e">1-2 days/screen</span></td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Code Generation</strong></td>
+                    <td>Single React component</td>
+                    <td>Full stack (6+ files)</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Vendor Independence</strong></td>
+                    <td>❌ Requires Profound.js</td>
+                    <td>✅ Fully independent</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Cloud Deployment</strong></td>
+                    <td>❌ Limited options</td>
+                    <td>✅ Any platform</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Learning Curve</strong></td>
+                    <td>Low (IDE-driven)</td>
+                    <td>Medium (requires understanding)</td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Backend Changes</strong></td>
+                    <td>None (uses existing)</td>
+                    <td>New API layer required</td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Testing Tools</strong></td>
+                    <td>Limited</td>
+                    <td>Full ecosystem (Jest, Cypress)</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Customization</strong></td>
+                    <td>Limited by runtime</td>
+                    <td>Full control</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>IBM i Integration</strong></td>
+                    <td>✅ Native</td>
+                    <td>⚠️ Via DB2 connection</td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Licensing Cost</strong></td>
+                    <td>Requires Profound.js license</td>
+                    <td>Open source tools only</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Scalability</strong></td>
+                    <td>Limited to Profound.js server</td>
+                    <td>Horizontal scaling (cloud)</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>DevOps Integration</strong></td>
+                    <td>Limited</td>
+                    <td>Full CI/CD support</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Mobile Support</strong></td>
+                    <td>Responsive web only</td>
+                    <td>React Native possible</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Maintenance</strong></td>
+                    <td>Dependent on Profound.js updates</td>
+                    <td>Standard React ecosystem</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Risk Level</strong></td>
+                    <td><span class="badge badge-pro">Low</span></td>
+                    <td><span class="badge badge-neutral">Medium</span></td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Section 7: Benefits & Drawbacks -->
+        <h2 id="benefits-cons">7. Benefits & Drawbacks</h2>
+
+        <h3>7.1 Profound.js IDE "React File" Approach</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-item left">
+                <h4>✅ Benefits</h4>
+                <ul>
+                    <li><span class="badge badge-pro">Fast Migration</span> 1-2 hours per screen</li>
+                    <li><span class="badge badge-pro">Low Risk</span> Minimal backend changes</li>
+                    <li><span class="badge badge-pro">Easy Learning</span> IDE-driven, visual</li>
+                    <li><span class="badge badge-pro">Existing Infrastructure</span> Uses current Profound.js setup</li>
+                    <li><span class="badge badge-pro">No Backend Rewrite</span> Keeps existing modules</li>
+                    <li><span class="badge badge-pro">IBM i Integration</span> Native DB2 access</li>
+                    <li><span class="badge badge-pro">Session Management</span> Built-in authentication</li>
+                    <li><span class="badge badge-pro">Proven Technology</span> Mature Profound.js platform</li>
+                </ul>
+            </div>
+
+            <div class="comparison-item left">
+                <h4>❌ Drawbacks</h4>
+                <ul>
+                    <li><span class="badge badge-con">Vendor Lock-in</span> Dependent on Profound.js</li>
+                    <li><span class="badge badge-con">Limited Deployment</span> Profound.js server only</li>
+                    <li><span class="badge badge-con">Licensing Costs</span> Requires Profound.js license</li>
+                    <li><span class="badge badge-con">Customization Limits</span> Constrained by runtime</li>
+                    <li><span class="badge badge-con">Testing Tools</span> Limited ecosystem</li>
+                    <li><span class="badge badge-con">Cloud Migration</span> Difficult to move off IBM i</li>
+                    <li><span class="badge badge-con">DevOps</span> Limited CI/CD options</li>
+                    <li><span class="badge badge-con">Scalability</span> Vertical scaling only</li>
+                    <li><span class="badge badge-con">Modern Practices</span> Not aligned with industry standards</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>7.2 reactPOCE2E Approach</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-item right">
+                <h4>✅ Benefits</h4>
+                <ul>
+                    <li><span class="badge badge-pro">Full Independence</span> No vendor lock-in</li>
+                    <li><span class="badge badge-pro">Cloud Ready</span> Deploy anywhere (AWS, Azure, GCP)</li>
+                    <li><span class="badge badge-pro">Modern Stack</span> Industry-standard technologies</li>
+                    <li><span class="badge badge-pro">Full Control</span> Complete customization</li>
+                    <li><span class="badge badge-pro">Testing Ecosystem</span> Jest, Cypress, React Testing Library</li>
+                    <li><span class="badge badge-pro">DevOps</span> Full CI/CD support</li>
+                    <li><span class="badge badge-pro">Scalability</span> Horizontal scaling, microservices</li>
+                    <li><span class="badge badge-pro">Cost Effective</span> No licensing fees</li>
+                    <li><span class="badge badge-pro">Talent Pool</span> Easier to hire React developers</li>
+                    <li><span class="badge badge-pro">Future Proof</span> Aligned with industry trends</li>
+                    <li><span class="badge badge-pro">Mobile</span> React Native integration possible</li>
+                </ul>
+            </div>
+
+            <div class="comparison-item right">
+                <h4>❌ Drawbacks</h4>
+                <ul>
+                    <li><span class="badge badge-con">Slower Migration</span> 1-2 days per screen</li>
+                    <li><span class="badge badge-con">Higher Risk</span> New architecture requires testing</li>
+                    <li><span class="badge badge-con">Learning Curve</span> Requires understanding of full stack</li>
+                    <li><span class="badge badge-con">Backend Rewrite</span> New API layer needed</li>
+                    <li><span class="badge badge-con">Initial Setup</span> More complex infrastructure</li>
+                    <li><span class="badge badge-con">DB2 Connection</span> Requires configuration</li>
+                    <li><span class="badge badge-con">Authentication</span> Must implement from scratch</li>
+                    <li><span class="badge badge-con">More Code</span> Larger codebase to maintain</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Section 8: Use Case Scenarios -->
+        <h2 id="scenarios">8. Use Case Scenarios</h2>
+
+        <h3>8.1 When to Use Profound.js IDE Approach</h3>
+
+        <div class="success-box">
+            <h4>✅ Ideal Scenarios</h4>
+            <ul>
+                <li><strong>Quick Wins:</strong> Need to modernize UI quickly with minimal disruption</li>
+                <li><strong>IBM i Commitment:</strong> Planning to stay on IBM i infrastructure long-term</li>
+                <li><strong>Existing Profound.js:</strong> Already using Profound.js with active licenses</li>
+                <li><strong>Limited Resources:</strong> Small team without React/Node.js expertise</li>
+                <li><strong>Low Risk Tolerance:</strong> Cannot afford migration failures</li>
+                <li><strong>Complex Business Logic:</strong> Extensive RPG programs that are difficult to rewrite</li>
+                <li><strong>Tight Timeline:</strong> Need results in weeks, not months</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>📋 Example Use Case</h4>
+            <p><strong>Scenario
+                <li><strong>Approach 1: Profound.js IDE "React File" Option</strong> - Managed migration within the Profound.js ecosystem</li>
+                <li><strong>Approach 2: reactPOCE2E Automated Migration</strong> - Independent, cloud-ready migration with full technology freedom</li>
+            </ul>
+            <p style="margin-top: 15px;">
+                Both approaches leverage Profound UI JSON files as the source of truth but differ significantly in 
+                architecture, deployment flexibility, vendor dependency, and long-term strategic implications.
+            </p>
+        </div>
+
+        <div class="toc">
+            <h3>Table of Contents</h3>
+            <ul>
+                <li><a href="#overview">1. Overview of Migration Approaches</a></li>
+                <li><a href="#approach1">2. Approach 1: Profound.js IDE "React File"</a></li>
+                <li><a href="#approach2">3. Approach 2: reactPOCE2E Automated Migration</a></li>
+                <li><a href="#architecture">4. Architecture Comparison</a></li>
+                <li><a href="#migration-flows">5. Complete Migration Flows</a></li>
+                <li><a href="#comparison">6. Detailed Feature Comparison</a></li>
+                <li><a href="#benefits-cons">7. Benefits & Drawbacks</a></li>
+                <li><a href="#scenarios">8. Use Case Scenarios</a></li>
+                <li><a href="#hybrid">9. Hybrid Approach (Recommended)</a></li>
+                <li><a href="#decision">10. Decision Framework</a></li>
+                <li><a href="#conclusion">11. Conclusion & Recommendations</a></li>
+            </ul>
+        </div>
+
+        <!-- Section 1: Overview -->
+        <h2 id="overview">1. Overview of Migration Approaches</h2>
+        
+        <p>
+            Organizations modernizing legacy IBM i greenscreen applications face a critical decision: 
+            how to balance speed, risk, and long-term flexibility. The two approaches presented here 
+            represent fundamentally different philosophies:
+        </p>
+
+        <div class="approach-container">
+            <div class="approach-card profound">
+                <h3>🔧 Profound.js IDE Approach</h3>
+                <p><strong>Philosophy:</strong> Managed Evolution</p>
+                <p>
+                    Leverage existing Profound.js infrastructure to generate React components that 
+                    remain integrated with the Profound.js runtime, minimizing disruption while 
+                    modernizing the user interface.
+                </p>
+                <p style="margin-top: 15px;"><strong>Key Characteristic:</strong> Continuity with existing systems</p>
+            </div>
+
+            <div class="approach-card reactpoce2e">
+                <h3>🚀 reactPOCE2E Approach</h3>
+                <p><strong>Philosophy:</strong> Complete Independence</p>
+                <p>
+                    Generate fully standalone React applications with standard Node.js backends, 
+                    enabling cloud deployment, vendor independence, and alignment with modern 
+                    web development practices.
+                </p>
+                <p style="margin-top: 15px;"><strong>Key Characteristic:</strong> Future-proof architecture</p>
+            </div>
+        </div>
+
+        <!-- Section 2: Approach 1 -->
+        <h2 id="approach1">2. Approach 1: Profound.js IDE "React File"</h2>
+
+        <h3>2.1 What It Is</h3>
+        <p>
+            The Profound.js IDE includes a built-in "React File" generator accessible via the "New" menu. 
+            This feature automatically creates React components that integrate with the Profound.js runtime, 
+            allowing developers to modernize UI while maintaining backend compatibility.
+        </p>
+
+        <h3>2.2 Architecture Overview</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                    PRESENTATION LAYER                           │
+│  React Components (Generated by Profound.js IDE)               │
+│  - Uses Profound.js React bindings                             │
+│  - Wrapped in ProfoundComponent                                │
+│  - Managed by Profound.js runtime                              │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   PROFOUND.JS RUNTIME                           │
+│  - Component lifecycle management                              │
+│  - State synchronization                                       │
+│  - Event handling                                              │
+│  - Screen navigation                                           │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   PROFOUND.JS SERVER                            │
+│  Node.js/Express (localhost:8081)                              │
+│  - Profound.js modules (prodorders.js, etc.)                   │
+│  - pjs.query(), pjs.display() APIs                             │
+│  - Session management                                          │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      IBM i SYSTEM                               │
+│  - IBM DB2 Database                                            │
+│  - RPG Business Logic (optional)                               │
+│  - Legacy Programs                                             │
+└─────────────────────────────────────────────────────────────────┘
+        </div>
+
+        <h3>2.3 Migration Flow</h3>
+        <div class="flow-diagram">
+            <div class="flow-step">
+                <h4>Step 1: Design Screen in Profound.js IDE</h4>
+                <ul>
+                    <li>Open Profound.js IDE (localhost:8081/ide)</li>
+                    <li>Create or open Rich Display File</li>
+                    <li>Design screen visually with drag-and-drop</li>
+                    <li>Define fields, grids, buttons, and layouts</li>
+                    <li>Configure data bindings and validations</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 2: Generate React Component</h4>
+                <ul>
+                    <li>Click "New" → "React File" in IDE menu</li>
+                    <li>IDE auto-generates React component (.jsx)</li>
+                    <li>Component uses Profound.js React bindings</li>
+                    <li>Saves to demoapp/modules/ directory</li>
+                    <li>Automatically configured for Profound.js runtime</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 3: Component Structure</h4>
+                <div class="code-block">
+<span class="comment">// Auto-generated by Profound.js IDE</span>
+<span class="keyword">import</span> { ProfoundComponent } <span class="keyword">from</span> <span class="string">'profoundjs-react'</span>;
+
+<span class="keyword">function</span> ProductList() {
+  <span class="keyword">return</span> (
+    &lt;ProfoundComponent
+      screen=<span class="string">"prodlist"</span>
+      controller=<span class="string">"/prodorders"</span>
+      onLoad={handleLoad}
+      onSubmit={handleSubmit}
+    /&gt;
+  );
+}
+
+<span class="keyword">export default</span> ProductList;
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 4: Backend Integration</h4>
+                <ul>
+                    <li>Component calls Profound.js modules</li>
+                    <li>Uses existing prodorders.js, genprodinfo.js</li>
+                    <li>Leverages pjs.query() for database access</li>
+                    <li>Maintains session state via Profound.js</li>
+                </ul>
+                <div class="code-block">
+<span class="comment">// Existing Profound.js module (no changes needed)</span>
+<span class="keyword">function</span> prodorders(request, response) {
+  <span class="keyword">var</span> productId = request.params.id;
+  <span class="keyword">var</span> result = pjs.query(
+    <span class="string">"SELECT * FROM PRODUCTSP WHERE PRID = ?"</span>,
+    productId, 1
+  );
+  response.json(result);
+}
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 5: Deployment</h4>
+                <ul>
+                    <li>Deploy to Profound.js server (port 8081)</li>
+                    <li>Access via browser: localhost:8081/productlist</li>
+                    <li>Runs within Profound.js runtime environment</li>
+                    <li>Requires Profound.js license and infrastructure</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>2.4 Generated Code Example</h3>
+        <div class="code-block">
+<span class="comment">// ProductList.jsx - Generated by Profound.js IDE</span>
+<span class="keyword">import</span> React, { useState, useEffect } <span class="keyword">from</span> <span class="string">'react'</span>;
+<span class="keyword">import</span> { ProfoundComponent, useProfoundData } <span class="keyword">from</span> <span class="string">'profoundjs-react'</span>;
+
+<span class="keyword">function</span> ProductList() {
+  <span class="keyword">const</span> { data, loading, error } = useProfoundData(<span class="string">'/prodorders'</span>);
+
+  <span class="keyword">return</span> (
+    &lt;ProfoundComponent
+      screen=<span class="string">"prodlist"</span>
+      data={data}
+      loading={loading}
+      error={error}
+      renderGrid={(products) =&gt; (
+        &lt;table&gt;
+          &lt;thead&gt;
+            &lt;tr&gt;
+              &lt;th&gt;Product ID&lt;/th&gt;
+              &lt;th&gt;Product Name&lt;/th&gt;
+              &lt;th&gt;Price&lt;/th&gt;
+              &lt;th&gt;Stock&lt;/th&gt;
+            &lt;/tr&gt;
+          &lt;/thead&gt;
+          &lt;tbody&gt;
+            {products.map(p =&gt; (
+              &lt;tr key={p.PRID}&gt;
+                &lt;td&gt;{p.PRID}&lt;/td&gt;
+                &lt;td&gt;{p.PRNAME}&lt;/td&gt;
+                &lt;td&gt;${p.PPRICE}&lt;/td&gt;
+                &lt;td&gt;{p.PSTOCK}&lt;/td&gt;
+              &lt;/tr&gt;
+            ))}
+          &lt;/tbody&gt;
+        &lt;/table&gt;
+      )}
+    /&gt;
+  );
+}
+
+<span class="keyword">export default</span> ProductList;
+        </div>
+
+        <!-- Section 3: Approach 2 -->
+        <h2 id="approach2">3. Approach 2: reactPOCE2E Automated Migration</h2>
+
+        <h3>3.1 What It Is</h3>
+        <p>
+            reactPOCE2E is a comprehensive migration toolkit that parses Profound UI JSON files and 
+            generates completely independent React applications with standard Node.js/Express backends. 
+            The generated code has zero dependencies on Profound.js runtime and can be deployed anywhere.
+        </p>
+
+        <h3>3.2 Architecture Overview</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│                    PRESENTATION LAYER                           │
+│  Pure React Application (localhost:3000)                       │
+│  - Standard React components                                    │
+│  - Material-UI / Ant Design                                     │
+│  - Redux / Context API for state                               │
+│  - Axios / Fetch for API calls                                 │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         │ REST API (JSON)
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                      API LAYER                                  │
+│  Node.js/Express Server (localhost:3001)                       │
+│  - RESTful endpoints (/api/products, /api/customers)           │
+│  - Standard Express middleware                                 │
+│  - JWT authentication                                          │
+│  - Request validation                                          │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                   SERVICE LAYER                                 │
+│  Business Logic (TypeScript/JavaScript)                        │
+│  - Data validation                                             │
+│  - Business rules                                              │
+│  - Transaction management                                      │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                  REPOSITORY LAYER                               │
+│  Database Access Layer                                         │
+│  - SQL query builders                                          │
+│  - ORM (TypeORM, Sequelize)                                    │
+│  - Connection pooling                                          │
+└────────────────────────┬────────────────────────────────────────┘
+                         │
+                         ▼
+┌─────────────────────────────────────────────────────────────────┐
+│                     DATABASE                                    │
+│  IBM DB2 (Production) or SQLite (Development)                  │
+│  - Direct connection via standard drivers                      │
+│  - No proprietary middleware                                   │
+└─────────────────────────────────────────────────────────────────┘
+        </div>
+
+        <h3>3.3 Migration Flow</h3>
+        <div class="flow-diagram">
+            <div class="flow-step">
+                <h4>Step 1: Export Profound UI JSON</h4>
+                <ul>
+                    <li>Open Profound.js IDE (localhost:8081/ide)</li>
+                    <li>Navigate to existing Rich Display File</li>
+                    <li>Export screen definition as JSON</li>
+                    <li>Save to reactPOCE2E/profound-ui-screens/</li>
+                    <li>Commit to version control (Git)</li>
+                </ul>
+                <div class="code-block">
+<span class="comment"># Example: prodlist.json</span>
+{
+  <span class="string">"screenName"</span>: <span class="string">"ProductListing"</span>,
+  <span class="string">"screenTitle"</span>: <span class="string">"Product Listing"</span>,
+  <span class="string">"items"</span>: [
+    {
+      <span class="string">"field"</span>: {
+        <span class="string">"id"</span>: <span class="string">"PRID"</span>,
+        <span class="string">"label"</span>: <span class="string">"Product ID"</span>,
+        <span class="string">"dataType"</span>: <span class="string">"varchar"</span>
+      }
+    }
+  ]
+}
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 2: Run Migration Script</h4>
+                <ul>
+                    <li>Execute automated migration command</li>
+                    <li>Parser analyzes JSON structure</li>
+                    <li>Extracts fields, grids, buttons, validations</li>
+                    <li>Maps Profound UI widgets to React components</li>
+                </ul>
+                <div class="code-block">
+<span class="comment"># Single screen migration</span>
+npm run migrate profound-ui-screens/prodlist.json
+
+<span class="comment"># Batch migration</span>
+npm run migrate:all
+                </div>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 3: Code Generation</h4>
+                <p><strong>Generated Files:</strong></p>
+                <ul>
+                    <li><strong>React Component:</strong> client/src/components/ProductListing/ProductListing.tsx</li>
+                    <li><strong>API Controller:</strong> server/src/controllers/product-listing.controller.ts</li>
+                    <li><strong>Service Layer:</strong> server/src/services/product-listing.service.ts</li>
+                    <li><strong>Repository:</strong> server/src/repositories/product-listing.repository.ts</li>
+                    <li><strong>Types:</strong> shared/types/product-listing.types.ts</li>
+                    <li><strong>Tests:</strong> Unit and integration tests</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 4: Review & Customize</h4>
+                <ul>
+                    <li>Review generated React component</li>
+                    <li>Customize styling and layout</li>
+                    <li>Add business logic to service layer</li>
+                    <li>Implement database queries in repository</li>
+                    <li>Add authentication/authorization</li>
+                    <li>Write additional tests</li>
+                </ul>
+            </div>
+
+            <div class="flow-arrow">↓</div>
+
+            <div class="flow-step">
+                <h4>Step 5: Deploy Anywhere</h4>
+                <ul>
+                    <li><strong>Frontend:</strong> Vercel, Netlify, AWS S3, Azure Static Web Apps</li>
+                    <li><strong>Backend:</strong> AWS EC2/ECS, Azure App Service, Google Cloud Run, Heroku</li>
+                    <li><strong>Database:</strong> Direct DB2 connection or cloud database</li>
+                    <li><strong>Containerization:</strong> Docker, Kubernetes</li>
+                    <li><strong>CI/CD:</strong> GitHub Actions, GitLab CI, Jenkins</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>3.4 Generated Code Example</h3>
+
+        <h4>React Component (Pure React)</h4>
+        <div class="code-block">
+<span class="comment">// ProductListing.tsx - Generated by reactPOCE2E</span>
+<span class="keyword">import</span> React, { useState, useEffect } <span class="keyword">from</span> <span class="string">'react'</span>;
+<span class="keyword">import</span> axios <span class="keyword">from</span> <span class="string">'axios'</span>;
+<span class="keyword">import</span> { Table, Button, Input } <span class="keyword">from</span> <span class="string">'antd'</span>;
+<span class="keyword">import</span> { Product } <span class="keyword">from</span> <span class="string">'../../types/product.types'</span>;
+
+<span class="keyword">const</span> ProductListing: React.FC = () =&gt; {
+  <span class="keyword">const</span> [products, setProducts] = useState&lt;Product[]&gt;([]);
+  <span class="keyword">const</span> [loading, setLoading] = useState(<span class="keyword">false</span>);
+  <span class="keyword">const</span> [searchTerm, setSearchTerm] = useState(<span class="string">''</span>);
+
+  useEffect(() =&gt; {
+    fetchProducts();
+  }, []);
+
+  <span class="keyword">const</span> fetchProducts = <span class="keyword">async</span> () =&gt; {
+    setLoading(<span class="keyword">true</span>);
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> response = <span class="keyword">await</span> axios.get(<span class="string">'/api/products'</span>);
+      setProducts(response.data);
+    } <span class="keyword">catch</span> (error) {
+      console.error(<span class="string">'Error fetching products:'</span>, error);
+    } <span class="keyword">finally</span> {
+      setLoading(<span class="keyword">false</span>);
+    }
+  };
+
+  <span class="keyword">const</span> columns = [
+    { title: <span class="string">'Product ID'</span>, dataIndex: <span class="string">'PRID'</span>, key: <span class="string">'PRID'</span> },
+    { title: <span class="string">'Product Name'</span>, dataIndex: <span class="string">'PRNAME'</span>, key: <span class="string">'PRNAME'</span> },
+    { title: <span class="string">'Price'</span>, dataIndex: <span class="string">'PPRICE'</span>, key: <span class="string">'PPRICE'</span> },
+    { title: <span class="string">'Stock'</span>, dataIndex: <span class="string">'PSTOCK'</span>, key: <span class="string">'PSTOCK'</span> },
+  ];
+
+  <span class="keyword">return</span> (
+    &lt;div&gt;
+      &lt;Input
+        placeholder=<span class="string">"Search products..."</span>
+        value={searchTerm}
+        onChange={(e) =&gt; setSearchTerm(e.target.value)}
+      /&gt;
+      &lt;Table
+        columns={columns}
+        dataSource={products}
+        loading={loading}
+        rowKey=<span class="string">"PRID"</span>
+      /&gt;
+    &lt;/div&gt;
+  );
+};
+
+<span class="keyword">export default</span> ProductListing;
+        </div>
+
+        <h4>API Controller (Standard Express)</h4>
+        <div class="code-block">
+<span class="comment">// product-listing.controller.ts - Generated by reactPOCE2E</span>
+<span class="keyword">import</span> { Request, Response } <span class="keyword">from</span> <span class="string">'express'</span>;
+<span class="keyword">import</span> { ProductListingService } <span class="keyword">from</span> <span class="string">'../services/product-listing.service'</span>;
+
+<span class="keyword">export class</span> ProductListingController {
+  <span class="keyword">private</span> service: ProductListingService;
+
+  <span class="keyword">constructor</span>() {
+    <span class="keyword">this</span>.service = <span class="keyword">new</span> ProductListingService();
+  }
+
+  <span class="keyword">async</span> getProducts(req: Request, res: Response) {
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> products = <span class="keyword">await this</span>.service.getAllProducts();
+      res.json({ success: <span class="keyword">true</span>, data: products });
+    } <span class="keyword">catch</span> (error) {
+      res.status(500).json({ success: <span class="keyword">false</span>, error: error.message });
+    }
+  }
+
+  <span class="keyword">async</span> searchProducts(req: Request, res: Response) {
+    <span class="keyword">try</span> {
+      <span class="keyword">const</span> { query } = req.query;
+      <span class="keyword">const</span> products = <span class="keyword">await this</span>.service.searchProducts(query <span class="keyword">as</span> string);
+      res.json({ success: <span class="keyword">true</span>, data: products });
+    } <span class="keyword">catch</span> (error) {
+      res.status(500).json({ success: <span class="keyword">false</span>, error: error.message });
+    }
+  }
+}
+        </div>
+
+        <h4>Repository (Database Access)</h4>
+        <div class="code-block">
+<span class="comment">// product-listing.repository.ts - Generated by reactPOCE2E</span>
+<span class="keyword">import</span> { db2Pool } <span class="keyword">from</span> <span class="string">'../config/database'</span>;
+<span class="keyword">import</span> { Product } <span class="keyword">from</span> <span class="string">'../../shared/types/product.types'</span>;
+
+<span class="keyword">export class</span> ProductListingRepository {
+  <span class="keyword">async</span> findAll(): Promise&lt;Product[]&gt; {
+    <span class="keyword">const</span> query = <span class="string">'SELECT * FROM PRODUCTSP ORDER BY PRID'</span>;
+    <span class="keyword">const</span> result = <span class="keyword">await</span> db2Pool.query(query);
+    <span class="keyword">return</span> result.rows;
+  }
+
+  <span class="keyword">async</span> search(searchTerm: string): Promise&lt;Product[]&gt; {
+    <span class="keyword">const</span> query = <span class="string">`
+      SELECT * FROM PRODUCTSP
+      WHERE PRID LIKE ? OR PRNAME LIKE ?
+      ORDER BY PRID
+    `</span>;
+    <span class="keyword">const</span> pattern = <span class="string">`%${searchTerm}%`</span>;
+    <span class="keyword">const</span> result = <span class="keyword">await</span> db2Pool.query(query, [pattern, pattern]);
+    <span class="keyword">return</span> result.rows;
+  }
+
+  <span class="keyword">async</span> findById(id: string): Promise&lt;Product | null&gt; {
+    <span class="keyword">const</span> query = <span class="string">'SELECT * FROM PRODUCTSP WHERE PRID = ?'</span>;
+    <span class="keyword">const</span> result = <span class="keyword">await</span> db2Pool.query(query, [id]);
+    <span class="keyword">return</span> result.rows[0] || <span class="keyword">null</span>;
+  }
+}
+        </div>
+
+        <!-- Section 4: Architecture Comparison -->
+        <h2 id="architecture">4. Architecture Comparison</h2>
+
+        <div class="comparison-grid">
+            <div class="comparison-item left">
+                <h4>🔧 Profound.js IDE Architecture</h4>
+                <div class="architecture-diagram">
+React Component
+    ↓
+ProfoundComponent Wrapper
+    ↓
+Profound.js Runtime
+    ↓
+Profound.js Server
+    ↓
+pjs.query()
+    ↓
+IBM DB2
+                </div>
+                <p><strong>Layers:</strong> 6</p>
+                <p><strong>Dependencies:</strong> Profound.js runtime, Profound.js server</p>
+                <p><strong>Deployment:</strong> Profound.js infrastructure only</p>
+            </div>
+
+            <div class="comparison-item right">
+                <h4>🚀 reactPOCE2E Architecture</h4>
+                <div class="architecture-diagram">
+React Component
+    ↓
+Axios/Fetch
+    ↓
+Express API
+    ↓
+Service Layer
+    ↓
+Repository
+    ↓
+DB2/SQLite
+                </div>
+                <p><strong>Layers:</strong> 6 (clean separation)</p>
+                <p><strong>Dependencies:</strong> Standard npm packages only</p>
+                <p><strong>Deployment:</strong> Any cloud platform</p>
+            </div>
+        </div>
+
+        <h3>4.1 Technology Stack Comparison</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Layer</th>
+                    <th>Profound.js IDE</th>
+                    <th>reactPOCE2E</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Frontend Framework</strong></td>
+                    <td>React + Profound.js bindings</td>
+                    <td>Pure React</td>
+                </tr>
+                <tr>
+                    <td><strong>State Management</strong></td>
+                    <td>Profound.js runtime</td>
+                    <td>Redux / Context API / Zustand</td>
+                </tr>
+                <tr>
+                    <td><strong>HTTP Client</strong></td>
+                    <td>Profound.js API wrapper</td>
+                    <td>Axios / Fetch API</td>
+                </tr>
+                <tr>
+                    <td><strong>UI Components</strong></td>
+                    <td>Profound UI widgets</td>
+                    <td>Material-UI / Ant Design / Custom</td>
+                </tr>
+                <tr>
+                    <td><strong>Backend Server</strong></td>
+                    <td>Profound.js (Node.js)</td>
+                    <td>Express.js / Fastify / NestJS</td>
+                </tr>
+                <tr>
+                    <td><strong>API Pattern</strong></td>
+                    <td>Profound.js modules</td>
+                    <td>RESTful / GraphQL</td>
+                </tr>
+                <tr>
+                    <td><strong>Database Access</strong></td>
+                    <td>pjs.query()</td>
+                    <td>TypeORM / Sequelize / Knex</td>
+                </tr>
+                <tr>
+                    <td><strong>Authentication</strong></td>
+                    <td>Profound.js session</td>
+                    <td>JWT / OAuth / Passport.js</td>
+                </tr>
+                <tr>
+                    <td><strong>Testing</strong></td>
+                    <td>Limited tooling</td>
+                    <td>Jest / React Testing Library / Cypress</td>
+                </tr>
+                <tr>
+                    <td><strong>Build Tools</strong></td>
+                    <td>Profound.js bundler</td>
+                    <td>Vite / Webpack / Create React App</td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Section 5: Migration Flows -->
+        <h2 id="migration-flows">5. Complete Migration Flows</h2>
+
+        <h3>5.1 Profound.js IDE Migration Flow</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 1: SCREEN DESIGN                                         │
+│                                                                 │
+│ Legacy Greenscreen (5250)                                      │
+│         ↓                                                       │
+│ Profound UI Designer (localhost:8081/ide)                      │
+│         ↓                                                       │
+│ Rich Display File (JSON format)                                │
+│         ↓                                                       │
+│ Visual screen design with drag-and-drop                        │
+│         ↓                                                       │
+│ Save as prodlist.json                                          │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 2: REACT GENERATION                                      │
+│                                                                 │
+│ Click "New" → "React File" in IDE                              │
+│         ↓                                                       │
+│ IDE generates ProductList.jsx                                  │
+│         ↓                                                       │
+│ Component uses ProfoundComponent wrapper                       │
+│         ↓                                                       │
+│ Automatically configured for Profound.js runtime               │
+│         ↓                                                       │
+│ Saved to demoapp/modules/yourapp/                              │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 3: BACKEND INTEGRATION                                   │
+│                                                                 │
+│ Component calls existing Profound.js modules                   │
+│         ↓                                                       │
+│ prodorders.js (already exists)                                 │
+│         ↓                                                       │
+│ pjs.query("SELECT * FROM PRODUCTSP...")                        │
+│         ↓                                                       │
+│ IBM DB2 database                                               │
+│         ↓                                                       │
+│ Returns JSON response                                          │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 4: DEPLOYMENT                                            │
+│                                                                 │
+│ Deploy to Profound.js server                                   │
+│         ↓                                                       │
+│ Access via localhost:8081/productlist                          │
+│         ↓                                                       │
+│ Runs within Profound.js runtime                                │
+│         ↓                                                       │
+│ Users access via web browser                                   │
+└─────────────────────────────────────────────────────────────────┘
+
+<span class="comment">Timeline: 1-2 hours per screen</span>
+<span class="comment">Effort: Low (mostly automated)</span>
+<span class="comment">Risk: Low (minimal changes to backend)</span>
+        </div>
+
+        <h3>5.2 reactPOCE2E Migration Flow</h3>
+        <div class="architecture-diagram">
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 1: JSON EXPORT                                           │
+│                                                                 │
+│ Legacy Greenscreen (5250)                                      │
+│         ↓                                                       │
+│ Profound UI Designer (localhost:8081/ide)                      │
+│         ↓                                                       │
+│ Export Rich Display File as JSON                               │
+│         ↓                                                       │
+│ Save to reactPOCE2E/profound-ui-screens/prodlist.json         │
+│         ↓                                                       │
+│ Commit to Git repository                                       │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 2: AUTOMATED MIGRATION                                   │
+│                                                                 │
+│ npm run migrate profound-ui-screens/prodlist.json              │
+│         ↓                                                       │
+│ ProfoundUIParser analyzes JSON structure                       │
+│         ↓                                                       │
+│ Extracts: fields, grids, buttons, validations                  │
+│         ↓                                                       │
+│ TemplateGenerator creates code from templates                  │
+│         ↓                                                       │
+│ Generates 6+ files (component, controller, service, etc.)      │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 3: CODE GENERATION                                       │
+│                                                                 │
+│ Generated Files:                                               │
+│   ✓ client/src/components/ProductListing/ProductListing.tsx   │
+│   ✓ server/src/controllers/product-listing.controller.ts      │
+│   ✓ server/src/services/product-listing.service.ts            │
+│   ✓ server/src/repositories/product-listing.repository.ts     │
+│   ✓ shared/types/product-listing.types.ts                     │
+│   ✓ tests/product-listing.test.ts                             │
+│         ↓                                                       │
+│ Migration summary: docs/migrations/ProductListing.md           │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 4: CUSTOMIZATION                                         │
+│                                                                 │
+│ Review generated React component                               │
+│         ↓                                                       │
+│ Customize UI/UX (styling, layout)                              │
+│         ↓                                                       │
+│ Implement business logic in service layer                      │
+│         ↓                                                       │
+│ Add database queries in repository                             │
+│         ↓                                                       │
+│ Add authentication/authorization                               │
+│         ↓                                                       │
+│ Write additional unit/integration tests                        │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 5: TESTING                                               │
+│                                                                 │
+│ npm test (unit tests)                                          │
+│         ↓                                                       │
+│ npm run test:integration                                       │
+│         ↓                                                       │
+│ Manual testing in browser                                      │
+│         ↓                                                       │
+│ User acceptance testing (UAT)                                  │
+└─────────────────────────────────────────────────────────────────┘
+                         ↓
+┌─────────────────────────────────────────────────────────────────┐
+│ PHASE 6: DEPLOYMENT                                            │
+│                                                                 │
+│ Frontend: Deploy to Vercel/Netlify/AWS S3                      │
+│         ↓                                                       │
+│ Backend: Deploy to AWS EC2/ECS/Azure/GCP                       │
+│         ↓                                                       │
+│ Database: Configure DB2 connection or cloud DB                 │
+│         ↓                                                       │
+│ CI/CD: GitHub Actions / GitLab CI                              │
+│         ↓                                                       │
+│ Monitoring: CloudWatch / Application Insights                  │
+└─────────────────────────────────────────────────────────────────┘
+
+<span class="comment">Timeline: 1-2 days per screen (including customization)</span>
+<span class="comment">Effort: Medium (requires review and customization)</span>
+<span class="comment">Risk: Medium (new architecture, requires testing)</span>
+        </div>
+
+        <!-- Section 6: Detailed Comparison -->
+        <h2 id="comparison">6. Detailed Feature Comparison</h2>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Feature</th>
+                    <th>Profound.js IDE</th>
+                    <th>reactPOCE2E</th>
+                    <th>Winner</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td><strong>Migration Speed</strong></td>
+                    <td><span class="badge badge-profound">1-2 hours/screen</span></td>
+                    <td><span class="badge badge-reactpoce2e">1-2 days/screen</span></td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Code Generation</strong></td>
+                    <td>Single React component</td>
+                    <td>Full stack (6+ files)</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Vendor Independence</strong></td>
+                    <td>❌ Requires Profound.js</td>
+                    <td>✅ Fully independent</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Cloud Deployment</strong></td>
+                    <td>❌ Limited options</td>
+                    <td>✅ Any platform</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Learning Curve</strong></td>
+                    <td>Low (IDE-driven)</td>
+                    <td>Medium (requires understanding)</td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Backend Changes</strong></td>
+                    <td>None (uses existing)</td>
+                    <td>New API layer required</td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Testing Tools</strong></td>
+                    <td>Limited</td>
+                    <td>Full ecosystem (Jest, Cypress)</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Customization</strong></td>
+                    <td>Limited by runtime</td>
+                    <td>Full control</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>IBM i Integration</strong></td>
+                    <td>✅ Native</td>
+                    <td>⚠️ Via DB2 connection</td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Licensing Cost</strong></td>
+                    <td>Requires Profound.js license</td>
+                    <td>Open source tools only</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Scalability</strong></td>
+                    <td>Limited to Profound.js server</td>
+                    <td>Horizontal scaling (cloud)</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>DevOps Integration</strong></td>
+                    <td>Limited</td>
+                    <td>Full CI/CD support</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Mobile Support</strong></td>
+                    <td>Responsive web only</td>
+                    <td>React Native possible</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Maintenance</strong></td>
+                    <td>Dependent on Profound.js updates</td>
+                    <td>Standard React ecosystem</td>
+                    <td><span class="badge badge-reactpoce2e">reactPOCE2E</span></td>
+                </tr>
+                <tr>
+                    <td><strong>Risk Level</strong></td>
+                    <td><span class="badge badge-pro">Low</span></td>
+                    <td><span class="badge badge-neutral">Medium</span></td>
+                    <td><span class="badge badge-profound">Profound.js</span></td>
+                </tr>
+            </tbody>
+        </table>
+
+        <!-- Section 7: Benefits & Drawbacks -->
+        <h2 id="benefits-cons">7. Benefits & Drawbacks</h2>
+
+        <h3>7.1 Profound.js IDE "React File" Approach</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-item left">
+                <h4>✅ Benefits</h4>
+                <ul>
+                    <li><span class="badge badge-pro">Fast Migration</span> 1-2 hours per screen</li>
+                    <li><span class="badge badge-pro">Low Risk</span> Minimal backend changes</li>
+                    <li><span class="badge badge-pro">Easy Learning</span> IDE-driven, visual</li>
+                    <li><span class="badge badge-pro">Existing Infrastructure</span> Uses current Profound.js setup</li>
+                    <li><span class="badge badge-pro">No Backend Rewrite</span> Keeps existing modules</li>
+                    <li><span class="badge badge-pro">IBM i Integration</span> Native DB2 access</li>
+                    <li><span class="badge badge-pro">Session Management</span> Built-in authentication</li>
+                    <li><span class="badge badge-pro">Proven Technology</span> Mature Profound.js platform</li>
+                </ul>
+            </div>
+
+            <div class="comparison-item left">
+                <h4>❌ Drawbacks</h4>
+                <ul>
+                    <li><span class="badge badge-con">Vendor Lock-in</span> Dependent on Profound.js</li>
+                    <li><span class="badge badge-con">Limited Deployment</span> Profound.js server only</li>
+                    <li><span class="badge badge-con">Licensing Costs</span> Requires Profound.js license</li>
+                    <li><span class="badge badge-con">Customization Limits</span> Constrained by runtime</li>
+                    <li><span class="badge badge-con">Testing Tools</span> Limited ecosystem</li>
+                    <li><span class="badge badge-con">Cloud Migration</span> Difficult to move off IBM i</li>
+                    <li><span class="badge badge-con">DevOps</span> Limited CI/CD options</li>
+                    <li><span class="badge badge-con">Scalability</span> Vertical scaling only</li>
+                    <li><span class="badge badge-con">Modern Practices</span> Not aligned with industry standards</li>
+                </ul>
+            </div>
+        </div>
+
+        <h3>7.2 reactPOCE2E Approach</h3>
+
+        <div class="comparison-grid">
+            <div class="comparison-item right">
+                <h4>✅ Benefits</h4>
+                <ul>
+                    <li><span class="badge badge-pro">Full Independence</span> No vendor lock-in</li>
+                    <li><span class="badge badge-pro">Cloud Ready</span> Deploy anywhere (AWS, Azure, GCP)</li>
+                    <li><span class="badge badge-pro">Modern Stack</span> Industry-standard technologies</li>
+                    <li><span class="badge badge-pro">Full Control</span> Complete customization</li>
+                    <li><span class="badge badge-pro">Testing Ecosystem</span> Jest, Cypress, React Testing Library</li>
+                    <li><span class="badge badge-pro">DevOps</span> Full CI/CD support</li>
+                    <li><span class="badge badge-pro">Scalability</span> Horizontal scaling, microservices</li>
+                    <li><span class="badge badge-pro">Cost Effective</span> No licensing fees</li>
+                    <li><span class="badge badge-pro">Talent Pool</span> Easier to hire React developers</li>
+                    <li><span class="badge badge-pro">Future Proof</span> Aligned with industry trends</li>
+                    <li><span class="badge badge-pro">Mobile</span> React Native integration possible</li>
+                </ul>
+            </div>
+
+            <div class="comparison-item right">
+                <h4>❌ Drawbacks</h4>
+                <ul>
+                    <li><span class="badge badge-con">Slower Migration</span> 1-2 days per screen</li>
+                    <li><span class="badge badge-con">Higher Risk</span> New architecture requires testing</li>
+                    <li><span class="badge badge-con">Learning Curve</span> Requires understanding of full stack</li>
+                    <li><span class="badge badge-con">Backend Rewrite</span> New API layer needed</li>
+                    <li><span class="badge badge-con">Initial Setup</span> More complex infrastructure</li>
+                    <li><span class="badge badge-con">DB2 Connection</span> Requires configuration</li>
+                    <li><span class="badge badge-con">Authentication</span> Must implement from scratch</li>
+                    <li><span class="badge badge-con">More Code</span> Larger codebase to maintain</li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Section 8: Use Case Scenarios -->
+        <h2 id="scenarios">8. Use Case Scenarios</h2>
+
+        <h3>8.1 When to Use Profound.js IDE Approach</h3>
+
+        <div class="success-box">
+            <h4>✅ Ideal Scenarios</h4>
+            <ul>
+                <li><strong>Quick Wins:</strong> Need to modernize UI quickly with minimal disruption</li>
+                <li><strong>IBM i Commitment:</strong> Planning to stay on IBM i infrastructure long-term</li>
+                <li><strong>Existing Profound.js:</strong> Already using Profound.js with active licenses</li>
+                <li><strong>Limited Resources:</strong> Small team without React/Node.js expertise</li>
+                <li><strong>Low Risk Tolerance:</strong> Cannot afford migration failures</li>
+                <li><strong>Complex Business Logic:</strong> Extensive RPG programs that are difficult to rewrite</li>
+                <li><strong>Tight Timeline:</strong> Need results in weeks, not months</li>
+            </ul>
+        </div>
+
+        <div class="info-box">
+            <h4>📋 Example Use Case</h4>
+            <p><strong>Scenario
